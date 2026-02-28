@@ -1,0 +1,53 @@
+# ── Dependencies ──────────────────────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ── Environment variables ─────────────────────────────────────────────────────
+# .env.example is committed; all other .env variants are ignored
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+
+# ── Foundry build artefacts ───────────────────────────────────────────────────
+packages/contracts/out/
+packages/contracts/cache/
+# Deployment broadcasts are informational; committed addresses go in packages/shared/deployments/
+packages/contracts/broadcast/
+
+# ── Nuxt / Vite build outputs ─────────────────────────────────────────────────
+apps/web/.nuxt/
+apps/web/.output/
+apps/web/dist/
+
+# ── Turborepo ─────────────────────────────────────────────────────────────────
+.turbo/
+
+# ── Vercel ────────────────────────────────────────────────────────────────────
+.vercel/
+
+# ── Test coverage ─────────────────────────────────────────────────────────────
+coverage/
+lcov.info
+
+# ── OS artefacts ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor — commit extensions.json and launch.json; ignore personal settings ─
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*

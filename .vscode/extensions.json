@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    // Linting & formatting
+    "biomejs.biome",
+    // Vue / Nuxt
+    "vue.volar",
+    // Solidity
+    "nomicfoundation.hardhat-solidity",
+    // TOML (foundry.toml, Cargo.toml)
+    "tamasfe.even-better-toml",
+    // Markdown
+    "davidanson.vscode-markdownlint"
+  ]
+}
