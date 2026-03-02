@@ -31,9 +31,9 @@ It is **not** a trading or placement platform.
 
 ```
 apps/
-  web/              → Nuxt 3 frontend (Vue 3, TypeScript, Nuxt UI v3)
+  web/              → Nuxt 3 frontend (Vue 3, TypeScript, Nuxt UI v4)
 packages/
-  contracts/        → Foundry project (Solidity ^0.8.26, OpenZeppelin 5.x)
+  contracts/        → Foundry project (Solidity ^0.8.28, OpenZeppelin 5.x)
   shared/           → ABIs, TypeScript types, constants, deployment addresses
 docs/
   adr/              → Architecture Decision Records
@@ -64,13 +64,13 @@ pnpm install
 cp .env.example .env
 
 # Compile smart contracts
-pnpm --filter contracts build         # or: cd packages/contracts && forge build
+pnpm --filter @rebond/contracts build   # or: cd packages/contracts && forge build
 
 # Run contract tests
-pnpm --filter contracts test          # or: cd packages/contracts && forge test
+pnpm --filter @rebond/contracts test    # or: cd packages/contracts && forge test
 
 # Start frontend dev server
-pnpm --filter web dev                 # or: cd apps/web && pnpm dev
+pnpm --filter @rebond/web dev           # or: cd apps/web && pnpm dev
 
 # Lint and format check (from root)
 pnpm lint

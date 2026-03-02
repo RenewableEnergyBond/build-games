@@ -4,9 +4,9 @@
 
 | Layer | Technology |
 |---|---|
-| Smart Contracts | Solidity ^0.8.26, Foundry, OpenZeppelin 5.x |
+| Smart Contracts | Solidity ^0.8.28, Foundry, OpenZeppelin 5.x |
 | Frontend | Nuxt 3 (Vue 3, TypeScript) |
-| UI | Nuxt UI v3 (Tailwind CSS v4, Radix Vue) |
+| UI | Nuxt UI v4 (Tailwind CSS v4, Reka UI) |
 | Web3 | wagmi v2 (@wagmi/vue), viem v2 |
 | Auth | Privy or Dynamic.xyz — see [ADR-004](adr/ADR-004-auth-provider.md) |
 | Off-chain DB | Supabase (Postgres + RLS + Storage) |

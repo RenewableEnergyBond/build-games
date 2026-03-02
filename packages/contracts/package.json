@@ -1,0 +1,13 @@
+{
+  "name": "@rebond/contracts",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "postinstall": "bash install-deps.sh",
+    "build": "forge build",
+    "test": "forge test",
+    "test:gas": "forge test --gas-report",
+    "fmt": "forge fmt",
+    "fmt:check": "forge fmt --check"
+  }
+}
