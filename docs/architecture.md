@@ -8,7 +8,7 @@
 | Frontend | Nuxt 3 (Vue 3, TypeScript) |
 | UI | Nuxt UI v4 (Tailwind CSS v4, Reka UI) |
 | Web3 | wagmi v2 (@wagmi/vue), viem v2 |
-| Auth | Privy or Dynamic.xyz — see [ADR-004](adr/ADR-004-auth-provider.md) |
+| Auth | Privy (`@privy-io/js-sdk-core`) — see [ADR-004](adr/ADR-004-auth-provider.md) |
 | Off-chain DB | Supabase (Postgres + RLS + Storage) |
 | File storage | Cloudflare R2 (private, documents never on-chain) |
 | IPFS metadata | Pinata |
