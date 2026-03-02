@@ -33,7 +33,15 @@ useSeoMeta({
  * The composable is reactive: `isAuthenticated` drives conditional rendering
  * of LoginButton vs UserMenu in the header.
  */
-const { isAuthenticated, checkSession } = useAuth();
+const { isAuthenticated, checkSession, onAuthSuccess, onLogout } = useAuth();
+
+/**
+ * Role mirroring — auto-fetch user roles from Supabase on login (E03-02).
+ * Roles are cleared on logout to prevent stale data.
+ */
+const { fetchRoles, clearRoles } = useUserRole();
+onAuthSuccess(fetchRoles);
+onLogout(clearRoles);
 
 onMounted(async () => {
   await checkSession();

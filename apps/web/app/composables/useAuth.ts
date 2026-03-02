@@ -83,6 +83,13 @@ export function useAuth() {
     return (nuxtApp.$privy as Privy | null) ?? null;
   });
 
+  /**
+   * Callbacks triggered after successful authentication.
+   * Used by useUserRole to auto-fetch roles on login.
+   */
+  const onAuthSuccessCallbacks: Array<() => void | Promise<void>> = [];
+  const onLogoutCallbacks: Array<() => void | Promise<void>> = [];
+
   /** Reactive authentication state — drives all UI rendering. */
   const authState = useState<AuthState>("auth-state", () => ({
     status: "loading",
@@ -135,6 +142,10 @@ export function useAuth() {
           status: "authenticated",
           user: toAuthUser(privyUser),
         };
+        // Trigger role fetch and other post-auth hooks
+        for (const callback of onAuthSuccessCallbacks) {
+          await callback();
+        }
       } else {
         authState.value = { status: "unauthenticated" };
       }
@@ -212,6 +223,10 @@ export function useAuth() {
       };
       emailLoginStep.value = "done";
       pendingEmail.value = null;
+      // Trigger role fetch and other post-auth hooks
+      for (const callback of onAuthSuccessCallbacks) {
+        await callback();
+      }
       return true;
     } catch (error) {
       emailLoginStep.value = "error";
@@ -285,6 +300,10 @@ export function useAuth() {
         status: "authenticated",
         user: toAuthUser(result.user),
       };
+      // Trigger role fetch and other post-auth hooks
+      for (const callback of onAuthSuccessCallbacks) {
+        await callback();
+      }
       return true;
     } catch (error) {
       authState.value = { status: "unauthenticated" };
@@ -313,6 +332,10 @@ export function useAuth() {
       emailLoginStep.value = "idle";
       pendingEmail.value = null;
       authError.value = null;
+      // Trigger role cleanup and other post-logout hooks
+      for (const callback of onLogoutCallbacks) {
+        await callback();
+      }
     }
   }
 
@@ -367,5 +390,13 @@ export function useAuth() {
 
     // Provider
     getEmbeddedProvider,
+
+    // Lifecycle hooks (used by useUserRole to auto-fetch roles)
+    onAuthSuccess: (callback: () => void | Promise<void>) => {
+      onAuthSuccessCallbacks.push(callback);
+    },
+    onLogout: (callback: () => void | Promise<void>) => {
+      onLogoutCallbacks.push(callback);
+    },
   };
 }
