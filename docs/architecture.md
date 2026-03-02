@@ -32,19 +32,41 @@ packages/
 
 ## Smart Contracts (Avalanche C-Chain)
 
-### `DocumentAnchor.sol`
-- Stores `keccak256` hash + metadata URI per document
-- Emits `DocumentAnchored(bytes32 hash, string uri, address actor, uint256 timestamp)`
-
-### `LifecycleEventLog.sol`
-- Records typed lifecycle events (enum: `ISSUANCE`, `REPORT`, `COUPON`, `MATURITY`, …)
-- Each event references an optional document anchor hash
-- Emits `EventRecorded(EventType, bytes32 docHash, address actor, uint256 timestamp)`
+All three contracts are implemented in `packages/contracts/src/` with full test coverage
+in `packages/contracts/test/`. Deploy script: `packages/contracts/script/Deploy.s.sol`.
 
 ### `RoleManager.sol`
-- OpenZeppelin `AccessControl`
-- Roles: `ISSUER_ROLE`, `OPERATOR_ROLE`, `VIEWER_ROLE`
-- Every role grant/revoke is an on-chain auditable event
+- Extends OpenZeppelin `AccessControl`
+- Roles: `ISSUER_ROLE`, `OPERATOR_ROLE`, `VIEWER_ROLE` (stored as `keccak256` hashes)
+- Deployer receives `DEFAULT_ADMIN_ROLE` — can grant/revoke all other roles
+- Every role grant/revoke emits auditable `RoleGranted` / `RoleRevoked` events (from OZ)
+
+### `DocumentAnchor.sol`
+- Stores `keccak256` hash + metadata URI per `(projectId, docHash)` pair
+- `anchorDocument(bytes32 projectId, bytes32 docHash, string metadataURI)` — restricted to `ISSUER_ROLE` or `OPERATOR_ROLE`
+- Duplicate `(projectId, docHash)` is rejected (`DuplicateAnchor` error)
+- `getAnchor(bytes32 projectId, bytes32 docHash)` → `(metadataURI, actor, timestamp)`
+- Emits `DocumentAnchored(bytes32 indexed projectId, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
+
+### `LifecycleEventLog.sol`
+- Records typed lifecycle events via `recordEvent(bytes32 projectId, EventType, bytes32 docHash, string details)` — restricted to `ISSUER_ROLE` or `OPERATOR_ROLE`
+- `EventType` enum: `ISSUANCE_COMPLETED`, `PACKAGE_ANCHORED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
+- `anchorIssuancePackage(bytes32 projectId, bytes32[] docHashes, string issuanceRef)` — restricted to `ISSUER_ROLE` only; also records a `PACKAGE_ANCHORED` lifecycle event automatically
+- `getEventCount(bytes32 projectId)` / `getEvent(bytes32 projectId, uint256 index)` for reads
+- `getIssuancePackage(bytes32 projectId)` → `(docHashes[], issuanceRef, actor, timestamp)`
+- Emits `EventRecorded(bytes32 indexed projectId, EventType, bytes32 docHash, address actor, uint256 timestamp)`
+- Emits `IssuancePackageAnchored(bytes32 indexed projectId, bytes32[] docHashes, string issuanceRef, address actor, uint256 timestamp)`
+
+### Contract Dependency Graph
+
+```
+RoleManager (standalone)
+  └─ referenced by DocumentAnchor (role checks)
+  └─ referenced by LifecycleEventLog (role checks)
+                      └─ also references DocumentAnchor
+```
+
+Deploy order: RoleManager → DocumentAnchor → LifecycleEventLog.
 
 ---
 

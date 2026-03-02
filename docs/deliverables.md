@@ -9,8 +9,8 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 | # | Deliverable | Status |
 |---|---|---|
 | 1 | Functional prototype — deployed demo accessible via URL | ⏳ |
-| 2 | GitHub repository with complete, documented code | ⏳ |
-| 3 | Technical implementation notes (contracts, data model, architecture) | ⏳ |
+| 2 | GitHub repository with complete, documented code | ✅ E01 + E02 done |
+| 3 | Technical implementation notes (contracts, data model, architecture) | ✅ Contracts documented |
 | 4 | Product walkthrough video (≤ 5 minutes) | ⏳ |
 
 ### Walkthrough Video Must Cover

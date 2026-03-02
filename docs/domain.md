@@ -58,6 +58,9 @@ A special anchor grouping the closing documents of a bond issuance:
 final term sheet, subscription memorandum, closing memo.
 - Acts as a **closing proof** — verifiable record that issuance occurred
 - Does not encode financial terms or investor data on-chain
+- Anchored via `anchorIssuancePackage(projectId, docHashes[], issuanceRef)` — `ISSUER_ROLE` only
+- Automatically records a `PACKAGE_ANCHORED` lifecycle event
+- One package per project (duplicate anchoring is rejected)
 
 ### Lifecycle Event
 A typed event recorded on-chain to mark a project milestone.
@@ -71,7 +74,7 @@ A typed event recorded on-chain to mark a project milestone.
 | `PAYMENT_CONFIRMED` | Coupon or redemption payment confirmed |
 | `MATURITY_REACHED` | Bond reached its maturity date |
 
-Each event references: `eventType`, `projectId`, `docHash` (optional), `actor`, `timestamp`.
+Each event references: `eventType`, `projectId`, `docHash` (optional — `bytes32(0)` if none), `details` (free-text), `actor`, `timestamp`.
 
 ---
 
@@ -98,9 +101,10 @@ for efficient, authenticated read access.
 
 ### 2. Issuance Package Anchoring
 1. Licensed firm completes issuance off-chain
-2. Issuer groups closing documents → anchors each hash + a package reference
-3. A `PACKAGE_ANCHORED` lifecycle event is recorded on-chain
-4. Closing proof is permanently verifiable by any stakeholder
+2. Issuer groups closing documents → calls `anchorIssuancePackage` with all doc hashes + reference
+3. A `PACKAGE_ANCHORED` lifecycle event is automatically recorded on-chain
+4. `IssuancePackageAnchored` + `EventRecorded` events emitted
+5. Closing proof is permanently verifiable by any stakeholder via `getIssuancePackage`
 
 ### 3. Document Verification
 1. Viewer downloads a document

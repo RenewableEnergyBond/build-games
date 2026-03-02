@@ -14,10 +14,10 @@ that provide document anchoring, lifecycle events, and role-based access control
 **So that** only authorised actors can write anchors and events.
 
 **Acceptance criteria**
-- [ ] Roles: `ISSUER_ROLE`, `OPERATOR_ROLE`, `VIEWER_ROLE`
-- [ ] Role grant/revoke emits auditable events
-- [ ] Default admin role assigned to deployer
-- [ ] 100% test coverage on role transitions
+- [x] Roles: `ISSUER_ROLE`, `OPERATOR_ROLE`, `VIEWER_ROLE`
+- [x] Role grant/revoke emits auditable events
+- [x] Default admin role assigned to deployer
+- [x] 100% test coverage on role transitions
 
 ---
 
@@ -27,10 +27,10 @@ that provide document anchoring, lifecycle events, and role-based access control
 **So that** the integrity of any published document can be verified later.
 
 **Acceptance criteria**
-- [ ] `anchorDocument(bytes32 projectId, bytes32 docHash, string metadataURI)` callable by `ISSUER_ROLE` or `OPERATOR_ROLE`
-- [ ] Emits `DocumentAnchored(bytes32 indexed projectId, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
-- [ ] Duplicate hash for same project is rejected
-- [ ] View function: `getAnchor(bytes32 projectId, bytes32 docHash)` returns metadata + timestamp
+- [x] `anchorDocument(bytes32 projectId, bytes32 docHash, string metadataURI)` callable by `ISSUER_ROLE` or `OPERATOR_ROLE`
+- [x] Emits `DocumentAnchored(bytes32 indexed projectId, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
+- [x] Duplicate hash for same project is rejected
+- [x] View function: `getAnchor(bytes32 projectId, bytes32 docHash)` returns metadata + timestamp
 
 ---
 
@@ -40,10 +40,10 @@ that provide document anchoring, lifecycle events, and role-based access control
 **So that** the full project timeline is auditable.
 
 **Acceptance criteria**
-- [ ] Event types as enum: `ISSUANCE_COMPLETED`, `PACKAGE_ANCHORED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
-- [ ] `recordEvent(bytes32 projectId, EventType, bytes32 docHash, string details)` restricted by role
-- [ ] Emits `EventRecorded(bytes32 indexed projectId, EventType, bytes32 docHash, address actor, uint256 timestamp)`
-- [ ] View function: `getEventCount(bytes32 projectId)` returns total events for a project
+- [x] Event types as enum: `ISSUANCE_COMPLETED`, `PACKAGE_ANCHORED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
+- [x] `recordEvent(bytes32 projectId, EventType, bytes32 docHash, string details)` restricted by role
+- [x] Emits `EventRecorded(bytes32 indexed projectId, EventType, bytes32 docHash, address actor, uint256 timestamp)`
+- [x] View function: `getEventCount(bytes32 projectId)` returns total events for a project
 
 ---
 
@@ -53,9 +53,9 @@ that provide document anchoring, lifecycle events, and role-based access control
 **So that** the issuance is permanently verifiable without on-chain financial data.
 
 **Acceptance criteria**
-- [ ] `anchorIssuancePackage(bytes32 projectId, bytes32[] docHashes, string issuanceRef)` restricted to `ISSUER_ROLE`
-- [ ] Emits `IssuancePackageAnchored(...)` and records a `PACKAGE_ANCHORED` lifecycle event
-- [ ] View function returns all doc hashes in a package
+- [x] `anchorIssuancePackage(bytes32 projectId, bytes32[] docHashes, string issuanceRef)` restricted to `ISSUER_ROLE`
+- [x] Emits `IssuancePackageAnchored(...)` and records a `PACKAGE_ANCHORED` lifecycle event
+- [x] View function returns all doc hashes in a package
 
 ---
 
@@ -65,6 +65,6 @@ that provide document anchoring, lifecycle events, and role-based access control
 **So that** deployments are predictable and contracts are verified on Snowtrace.
 
 **Acceptance criteria**
-- [ ] `forge script` deploys all contracts in correct order
-- [ ] Constructor args and deployed addresses logged to `packages/shared/deployments/`
-- [ ] Contracts verified on Snowtrace after deploy
+- [x] `forge script` deploys all contracts in correct order
+- [x] Constructor args and deployed addresses logged to `packages/shared/deployments/`
+- [ ] Contracts verified on Snowtrace after deploy (pending first Fuji deployment)
