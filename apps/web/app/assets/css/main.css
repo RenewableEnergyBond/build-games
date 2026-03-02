@@ -1,2 +1,85 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+
+/*
+ * ─── Rebond Design System ─────────────────────────────────────────────
+ *
+ * Brand:      rebond / Rebond / rebond.eco
+ * URL:        build-games.rebond.eco
+ * Direction:  Institutional Fintech — trust, compliance, clarity
+ *
+ * Colors:
+ *   primary   #236476   — dark teal (trust, institutional)
+ *   secondary #4a9f6d   — green (renewable energy, growth)
+ *   highlight #FDC500   — gold (premium CTA, accent)
+ *
+ * Fonts:
+ *   sans  → Space Grotesk  (headings, navigation, UI elements)
+ *   serif → Roboto Slab    (content emphasis, document-grade text)
+ *
+ * Principles:
+ *   - Light mode default, dark mode available
+ *   - Generous whitespace, structured information density
+ *   - Subtle micro-interactions, no flashy animations
+ *   - Trust signals: verification badges, on-chain timestamps, role indicators
+ * ──────────────────────────────────────────────────────────────────────
+ */
+
+/* ── Self-hosted variable fonts ──────────────────────────────────────── */
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/roboto-slab";
+
+/* ── Theme tokens (Tailwind CSS v4) ──────────────────────────────────── */
+@theme {
+  /* Font families */
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Roboto Slab Variable", ui-serif, Georgia, serif;
+
+  /*
+   * Primary — Teal (#236476 = 700)
+   * Institutional trust, dark cyan palette
+   */
+  --color-rebond-50: #eef7f9;
+  --color-rebond-100: #d5ecf1;
+  --color-rebond-200: #afd9e4;
+  --color-rebond-300: #7cbfd0;
+  --color-rebond-400: #4da3b8;
+  --color-rebond-500: #35899e;
+  --color-rebond-600: #2b7386;
+  --color-rebond-700: #236476;
+  --color-rebond-800: #1f5161;
+  --color-rebond-900: #1a4350;
+  --color-rebond-950: #0f2b35;
+
+  /*
+   * Secondary — Green (#4a9f6d = 500)
+   * Renewable energy, growth, positive outcomes
+   */
+  --color-green-rebond-50: #f0faf4;
+  --color-green-rebond-100: #d9f2e3;
+  --color-green-rebond-200: #b5e4c8;
+  --color-green-rebond-300: #83d1a5;
+  --color-green-rebond-400: #5ebb83;
+  --color-green-rebond-500: #4a9f6d;
+  --color-green-rebond-600: #3d8259;
+  --color-green-rebond-700: #336b4a;
+  --color-green-rebond-800: #2b573d;
+  --color-green-rebond-900: #244833;
+  --color-green-rebond-950: #132a1d;
+
+  /*
+   * Highlight — Gold (#FDC500 = 400)
+   * Premium CTA, accent, attention signals
+   */
+  --color-gold-50: #fffef0;
+  --color-gold-100: #fffacc;
+  --color-gold-200: #fff199;
+  --color-gold-300: #ffe564;
+  --color-gold-400: #fdc500;
+  --color-gold-500: #e0ad00;
+  --color-gold-600: #b88a00;
+  --color-gold-700: #8f6900;
+  --color-gold-800: #6b4f00;
+  --color-gold-900: #4a3700;
+  --color-gold-950: #2d2100;
+}
