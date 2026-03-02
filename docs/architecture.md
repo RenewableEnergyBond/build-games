@@ -75,12 +75,12 @@ Deploy order: RoleManager → DocumentAnchor → LifecycleEventLog.
 ```
 User (browser)
   │
-  ├─ Auth ──────────────────→ Privy / Dynamic
+  ├─ Auth ──────────────────→ Privy
   │
   ├─ Project data / reports → Supabase (RLS enforced per role)
   │
   ├─ Document upload ───────→ Cloudflare R2 (private)
-  │     └─ hash computed client-side (SHA-256 / keccak256)
+  │     └─ hash computed client-side (keccak256)
   │
   ├─ Metadata pointer ──────→ Pinata (IPFS CID stored off-chain)
   │
