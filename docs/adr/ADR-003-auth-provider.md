@@ -1,4 +1,4 @@
-# ADR-004 — Authentication Provider: Privy vs Dynamic.xyz
+# ADR-003 — Authentication Provider: Privy vs Dynamic.xyz
 
 **Date**: 2026-02-28
 **Updated**: 2026-03-02

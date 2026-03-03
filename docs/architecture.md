@@ -8,7 +8,7 @@
 | Frontend | Nuxt 3 (Vue 3, TypeScript) |
 | UI | Nuxt UI v4 (Tailwind CSS v4, Reka UI) |
 | Web3 | viem v2 (direct — no wagmi wrapper) |
-| Auth | Privy (`@privy-io/js-sdk-core`) — see [ADR-004](adr/ADR-004-auth-provider.md) |
+| Auth | Privy (`@privy-io/js-sdk-core`) — see [ADR-003](adr/ADR-003-auth-provider.md) |
 | File storage | Cloudflare R2 (private, documents never on-chain) |
 | IPFS metadata | Pinata |
 | Indexing | Envio (on-chain event indexer) |
@@ -200,6 +200,6 @@ Both queries use cursor-based pagination to support bonds with large event histo
   of published reports without authentication.
 - **Privy for institutional UX** — stakeholders can authenticate via email (embedded wallet)
   without prior crypto experience; no blockchain knowledge required.
-  See [ADR-004](adr/ADR-004-auth-provider.md).
+  See [ADR-003](adr/ADR-003-auth-provider.md).
 - **Factory pattern for bond deployment** — `BondFactory` creates `BondToken` instances,
   ensuring consistent configuration and providing a registry of all deployed bonds.
