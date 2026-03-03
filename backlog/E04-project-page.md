@@ -1,66 +1,73 @@
-# E04 — Project / SPV Page
+# E04 — Bond Token Issuance
 
 ## Goal
-Provide a clean, institutional "single source of truth" page for each renewable energy project,
-showing overview, documents, status, and timeline to authorised stakeholders.
+Provide a guided issuer flow to configure, deploy, and manage tokenised bonds
+on Avalanche C-Chain via the BondFactory.
 
 ## User Stories
 
-### E04-01 · Project creation
+### E04-01 · Bond creation form
 **As an** Issuer
-**I want** to create a new project with name, technology, location, and description
-**So that** stakeholders have a central reference for this SPV.
+**I want** to configure a new bond token with all required parameters
+**So that** I can prepare the token for deployment.
 
 **Acceptance criteria**
-- [ ] Form: name, technology type (solar / wind / hydro / other), location, description
-- [ ] Project stored in Supabase with a unique `projectId` (bytes32, derived)
-- [ ] Project appears in the Issuer's dashboard after creation
+- [ ] Form fields: token name, symbol, decimals, max supply
+- [ ] Bond metadata fields: nominal value (€), coupon rate (%), coupon frequency, issuance date, maturity date
+- [ ] Network selection: Avalanche C-Chain (Fuji for MVP)
+- [ ] Client-side validation before submission
+- [ ] Draft saved in Supabase (not yet deployed)
 
 ---
 
-### E04-02 · Project overview page
-**As a** Viewer
-**I want** to see a project's key information at a glance
-**So that** I understand the SPV context before diving into documents.
+### E04-02 · Regulatory engagement checkbox
+**As an** Issuer
+**I want** to explicitly accept regulatory responsibility before deploying
+**So that** the legal obligations are clear and recorded on-chain.
 
 **Acceptance criteria**
-- [ ] Hero section: name, technology, location, lifecycle stage badge
-- [ ] Summary card with description
-- [ ] Key metrics (documents anchored, events recorded)
-- [ ] Responsive layout (desktop-first, mobile acceptable)
+- [ ] Mandatory checkbox: "I confirm that I bear full regulatory responsibility for this issuance"
+- [ ] Disclaimer text explaining what Rebond does and does not do
+- [ ] Checkbox state passed to `BondFactory.deployBond()` — deployment reverts without it
+- [ ] Engagement flag stored immutably in the deployed `BondToken` contract
 
 ---
 
-### E04-03 · Documents list
-**As a** Viewer
-**I want** to see all published documents for a project
-**So that** I can download and verify them.
+### E04-03 · Token deployment transaction
+**As an** Issuer
+**I want** to deploy the bond token on-chain via BondFactory
+**So that** the token exists on Avalanche and I can manage it.
 
 **Acceptance criteria**
-- [ ] Table/list: document name, type, anchor date, status (verified ✅ / pending ⏳)
-- [ ] Download button (fetches from R2 via signed URL)
-- [ ] Verify button (triggers client-side hash check, see E05)
+- [ ] Transaction sent via `viem` `writeContract` to `BondFactory.deployBond()`
+- [ ] UI shows tx status: pending → confirming → deployed
+- [ ] On confirmation, token address stored in Supabase
+- [ ] `TOKEN_DEPLOYED` lifecycle event recorded automatically
+- [ ] Bond appears in the issuer's dashboard
 
 ---
 
-### E04-04 · Lifecycle stage indicator
-**As a** Viewer
-**I want** to see where the project sits in its lifecycle
-**So that** I know the current status at a glance.
+### E04-04 · Issuer bond dashboard
+**As an** Issuer
+**I want** a dashboard listing all bonds I have deployed
+**So that** I can navigate between my issuances.
 
 **Acceptance criteria**
-- [ ] Stage progression: Draft → Issuance → Active → Matured
-- [ ] Stage derived from the latest lifecycle event on-chain
-- [ ] Visual stepper or badge component
+- [ ] Card grid with bond name, symbol, supply, stage, last activity
+- [ ] Data sourced from BondFactory registry + Supabase metadata
+- [ ] Link to individual bond management page
+- [ ] Only shows bonds where connected wallet is the owner
 
 ---
 
-### E04-05 · Project listing / dashboard
-**As a** stakeholder
-**I want** a dashboard listing all projects I have access to
-**So that** I can navigate between SPVs.
+### E04-05 · Bond management page
+**As an** Issuer
+**I want** a dedicated page for each bond with tabs for different actions
+**So that** I can manage all aspects of a bond in one place.
 
 **Acceptance criteria**
-- [ ] Card grid with project name, technology, stage, last activity date
-- [ ] Filtered by user's role assignments (Supabase RLS)
-- [ ] Search / filter by technology type or stage
+- [ ] Overview tab: token info (name, symbol, supply, bond terms, contract address)
+- [ ] Investors tab: whitelist management (see E05)
+- [ ] Reports tab: reporting publication (see E06)
+- [ ] Timeline tab: lifecycle events (see E07)
+- [ ] Link to block explorer (Snowtrace) for the token contract

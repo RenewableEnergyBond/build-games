@@ -1,4 +1,4 @@
-# E03 — Roles & Permissions
+# E03 — Auth & Roles
 
 ## Goal
 Implement end-to-end role management: authentication, on-chain role checks,
@@ -7,12 +7,12 @@ off-chain mirroring in Supabase RLS, and a UI for role administration.
 ## User Stories
 
 ### E03-01 · Authentication flow
-**As a** stakeholder (Issuer, Operator, or Viewer)
+**As a** user (Admin, Issuer, or Viewer)
 **I want** to sign in via email or wallet
 **So that** I can access the platform without prior crypto experience.
 
 **Acceptance criteria**
-- [x] Auth provider integrated (Privy or Dynamic)
+- [x] Auth provider integrated (Privy)
 - [x] Wallet auto-created for email-only users (embedded wallet)
 - [x] Session persisted across page reloads
 - [x] Logout clears session and wallet connection
@@ -25,22 +25,21 @@ off-chain mirroring in Supabase RLS, and a UI for role administration.
 **So that** read-only queries do not require RPC calls.
 
 **Acceptance criteria**
-- [x] Supabase `user_roles` table with `address`, `role`, `project_id`
-- [x] RLS policies enforce Viewer read-only, Operator read-write on reports, Issuer full access
+- [x] Supabase `user_roles` table with `address`, `role`
+- [x] RLS policies enforce Viewer read-only, Issuer full access
 - [x] A sync mechanism updates Supabase when on-chain roles change (indexer event or webhook)
 
 ---
 
 ### E03-03 · Role administration UI
-**As an** Issuer
-**I want** to grant or revoke roles for a project from the web app
-**So that** I control who can publish and who can view.
+**As an** Admin
+**I want** to grant or revoke roles from the web app
+**So that** I control who can issue bonds and who can view.
 
 **Acceptance criteria**
-- [x] Admin page listing current roles per project
+- [x] Admin page listing current roles
 - [x] Grant role form: address + role → on-chain tx → Supabase sync
 - [x] Revoke role → on-chain tx → Supabase sync
-- [ ] Every change visible in the lifecycle event timeline
 
 ---
 

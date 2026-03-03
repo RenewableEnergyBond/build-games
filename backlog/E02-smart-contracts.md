@@ -1,70 +1,96 @@
 # E02 — Smart Contracts (Core)
 
 ## Goal
-Implement, test, and deploy the three core contracts on Avalanche C-Chain
-that provide document anchoring, lifecycle events, and role-based access control.
+Implement, test, and deploy the platform contracts and the bond token template on
+Avalanche C-Chain, enabling issuers to deploy tokenised bonds with whitelist,
+reporting anchoring, and lifecycle tracking.
 
 > Refer to `docs/domain.md` for entity definitions and `docs/architecture.md` for contract design.
 
 ## User Stories
 
 ### E02-01 · RoleManager contract
-**As an** Issuer
+**As an** Admin
 **I want** an on-chain role registry using AccessControl
-**So that** only authorised actors can write anchors and events.
+**So that** only authorised issuers can deploy bond tokens.
 
 **Acceptance criteria**
-- [x] Roles: `ISSUER_ROLE`, `OPERATOR_ROLE`, `VIEWER_ROLE`
+- [x] Roles: `ISSUER_ROLE`, `VIEWER_ROLE`
 - [x] Role grant/revoke emits auditable events
 - [x] Default admin role assigned to deployer
 - [x] 100% test coverage on role transitions
 
 ---
 
-### E02-02 · DocumentAnchor contract
-**As an** Operator
-**I want** to anchor a document hash on-chain with a metadata URI
-**So that** the integrity of any published document can be verified later.
-
-**Acceptance criteria**
-- [x] `anchorDocument(bytes32 projectId, bytes32 docHash, string metadataURI)` callable by `ISSUER_ROLE` or `OPERATOR_ROLE`
-- [x] Emits `DocumentAnchored(bytes32 indexed projectId, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
-- [x] Duplicate hash for same project is rejected
-- [x] View function: `getAnchor(bytes32 projectId, bytes32 docHash)` returns metadata + timestamp
-
----
-
-### E02-03 · LifecycleEventLog contract
+### E02-02 · BondToken contract
 **As an** Issuer
-**I want** to record typed lifecycle events on-chain
-**So that** the full project timeline is auditable.
+**I want** an ERC-20 security token with transfer restrictions and bond metadata
+**So that** I can represent a bond instrument on-chain with investor control.
 
 **Acceptance criteria**
-- [x] Event types as enum: `ISSUANCE_COMPLETED`, `PACKAGE_ANCHORED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
-- [x] `recordEvent(bytes32 projectId, EventType, bytes32 docHash, string details)` restricted by role
-- [x] Emits `EventRecorded(bytes32 indexed projectId, EventType, bytes32 docHash, address actor, uint256 timestamp)`
-- [x] View function: `getEventCount(bytes32 projectId)` returns total events for a project
+- [ ] ERC-20 standard with `Ownable` and `Pausable` (OpenZeppelin)
+- [ ] Whitelist: `whitelistAddress(address)` / `removeFromWhitelist(address)` — owner only
+- [ ] Transfer restriction: `_update()` override rejects transfers to non-whitelisted addresses
+- [ ] Mint: `mint(address to, uint256 amount)` — owner only, enforces `maxSupply`
+- [ ] Bond metadata stored on-chain: `nominalValue`, `couponRate`, `couponFrequency`, `issuanceDate`, `maturityDate`
+- [ ] `updateBondMetadata()` — owner only
+- [ ] `issuerHasAcceptedTerms` flag set at construction — immutable
+- [ ] Events: `AddressWhitelisted`, `AddressRemovedFromWhitelist`, `BondMetadataUpdated`
+- [ ] 100% test coverage
 
 ---
 
-### E02-04 · Issuance package support
+### E02-03 · BondFactory contract
 **As an** Issuer
-**I want** to anchor a group of document hashes as an issuance closing proof
-**So that** the issuance is permanently verifiable without on-chain financial data.
+**I want** a factory that deploys BondToken instances
+**So that** bond deployment is standardised and registered on-chain.
 
 **Acceptance criteria**
-- [x] `anchorIssuancePackage(bytes32 projectId, bytes32[] docHashes, string issuanceRef)` restricted to `ISSUER_ROLE`
-- [x] Emits `IssuancePackageAnchored(...)` and records a `PACKAGE_ANCHORED` lifecycle event
-- [x] View function returns all doc hashes in a package
+- [ ] `deployBond(...)` restricted to `ISSUER_ROLE` (via RoleManager)
+- [ ] Requires `issuerEngagement == true` parameter — reverts without it
+- [ ] Stores a registry of all deployed bond token addresses
+- [ ] `getBondCount()` / `getBondAtIndex(uint256)` for enumeration
+- [ ] `getBondsByIssuer(address)` for issuer-specific listing
+- [ ] Emits `BondTokenDeployed(address indexed tokenAddress, address indexed issuer, string name, string symbol, uint256 timestamp)`
+- [ ] 100% test coverage
 
 ---
 
-### E02-05 · Deploy scripts & verification
+### E02-04 · ReportingAnchor contract
+**As an** Issuer
+**I want** to anchor report document hashes on-chain linked to a bond token
+**So that** published reporting has tamper-evident integrity.
+
+**Acceptance criteria**
+- [ ] `anchorReport(address tokenAddress, bytes32 docHash, string metadataURI)` — restricted to token owner
+- [ ] Duplicate `(tokenAddress, docHash)` is rejected (`DuplicateAnchor` error)
+- [ ] `getAnchor(address tokenAddress, bytes32 docHash)` → `(metadataURI, actor, timestamp)` — publicly readable
+- [ ] `getAnchorCount(address tokenAddress)` for enumeration
+- [ ] Emits `ReportAnchored(address indexed tokenAddress, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
+- [ ] 100% test coverage
+
+---
+
+### E02-05 · LifecycleEventLog contract (adapted)
+**As an** Issuer
+**I want** to record typed lifecycle events for a bond token
+**So that** the full bond timeline is auditable.
+
+**Acceptance criteria**
+- [ ] Event types as enum: `TOKEN_DEPLOYED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
+- [ ] `recordEvent(address tokenAddress, EventType, bytes32 docHash, string details)` — restricted to token owner
+- [ ] `getEventCount(address tokenAddress)` / `getEvent(address tokenAddress, uint256 index)` for reads — publicly readable
+- [ ] Emits `EventRecorded(address indexed tokenAddress, EventType, bytes32 docHash, address actor, uint256 timestamp)`
+- [ ] 100% test coverage
+
+---
+
+### E02-06 · Deploy scripts & verification
 **As a** developer
 **I want** reproducible deploy scripts for Fuji and Mainnet
 **So that** deployments are predictable and contracts are verified on Snowtrace.
 
 **Acceptance criteria**
-- [x] `forge script` deploys all contracts in correct order
-- [x] Constructor args and deployed addresses logged to `packages/shared/deployments/`
-- [ ] Contracts verified on Snowtrace after deploy (pending first Fuji deployment)
+- [ ] `forge script` deploys platform contracts (RoleManager, BondFactory, ReportingAnchor, LifecycleEventLog)
+- [ ] Constructor args and deployed addresses logged to `packages/shared/deployments/`
+- [ ] Contracts verified on Snowtrace after deploy

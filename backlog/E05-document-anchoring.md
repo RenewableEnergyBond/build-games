@@ -1,68 +1,71 @@
-# E05 — Document Anchoring & Verification
+# E05 — Investor Whitelist & Token Distribution
 
 ## Goal
-Allow authorised actors to upload documents, anchor their hash on-chain,
-and let any stakeholder verify document integrity at any time.
+Allow issuers to manage the investor whitelist (on-chain KYC reflection) and
+mint bond tokens to whitelisted addresses.
 
 ## User Stories
 
-### E05-01 · Document upload
-**As an** Operator
-**I want** to upload a PDF or file to a project
-**So that** it is stored securely and ready for anchoring.
+### E05-01 · Add investor to whitelist
+**As an** Issuer
+**I want** to add an investor address to the bond token's whitelist
+**So that** this address is authorised to receive tokens.
 
 **Acceptance criteria**
-- [ ] File picker with drag-and-drop support
-- [ ] File uploaded to Cloudflare R2 via signed upload URL
-- [ ] File metadata (name, type, size) saved in Supabase
-- [ ] Max file size enforced (configurable, default 50 MB)
+- [ ] Input field for Ethereum address with validation (checksummed)
+- [ ] Optional: label / name for the address (stored in Supabase, not on-chain)
+- [ ] Transaction: `BondToken.whitelistAddress(address)` via viem
+- [ ] UI shows tx status: pending → confirmed
+- [ ] `AddressWhitelisted` event emitted and visible in the investor list
 
 ---
 
-### E05-02 · Client-side hash computation
-**As a** developer
-**I want** the `keccak256` hash computed in the browser before anchoring
-**So that** the raw file never needs to transit through a backend for hashing.
+### E05-02 · Remove investor from whitelist
+**As an** Issuer
+**I want** to remove an investor address from the whitelist
+**So that** they can no longer receive tokens (revocation).
 
 **Acceptance criteria**
-- [ ] Hash computed using `viem/keccak256` on the file's `ArrayBuffer`
-- [ ] Progress indicator for large files
-- [ ] Hash displayed to the user before on-chain submission
+- [ ] "Remove" action on each whitelisted address
+- [ ] Confirmation dialog before sending the transaction
+- [ ] Transaction: `BondToken.removeFromWhitelist(address)` via viem
+- [ ] `AddressRemovedFromWhitelist` event emitted
 
 ---
 
-### E05-03 · On-chain anchoring transaction
-**As an** Operator
-**I want** to submit the document hash + metadata URI on-chain
-**So that** the document integrity is permanently recorded.
+### E05-03 · Investor list view
+**As an** Issuer
+**I want** to see all whitelisted investors and their token balances
+**So that** I have a clear view of my investor registry.
 
 **Acceptance criteria**
-- [ ] Transaction sent via `@wagmi/vue` `useWriteContract`
-- [ ] Metadata URI points to Pinata IPFS CID (name, type, project reference)
-- [ ] UI shows tx status: pending → confirmed → anchored
-- [ ] On confirmation, Supabase record updated with anchor tx hash and timestamp
+- [ ] Table: address, label (if any), whitelist status, token balance
+- [ ] Balances read from `BondToken.balanceOf(address)` on-chain
+- [ ] Count of whitelisted addresses displayed
+- [ ] Export to CSV (optional for MVP)
 
 ---
 
-### E05-04 · Document verification flow
-**As a** Viewer
-**I want** to verify that a downloaded document matches its on-chain anchor
-**So that** I have tamper-evidence proof.
+### E05-04 · Mint tokens to investor
+**As an** Issuer
+**I want** to mint bond tokens to a whitelisted investor address
+**So that** they receive their allocation.
 
 **Acceptance criteria**
-- [ ] "Verify" button on the documents list
-- [ ] Downloads file → computes `keccak256` client-side → reads on-chain anchor
-- [ ] Displays ✅ "Integrity verified" or ⚠️ "Hash mismatch"
-- [ ] Shows anchor details: tx hash, block number, timestamp, actor address
+- [ ] Mint form: select investor address (from whitelist), enter amount
+- [ ] Client-side check: amount does not exceed remaining supply (`maxSupply - totalSupply`)
+- [ ] Transaction: `BondToken.mint(address, amount)` via viem
+- [ ] UI shows tx status: pending → confirmed
+- [ ] Updated balance displayed immediately after confirmation
 
 ---
 
-### E05-05 · Metadata on IPFS
-**As a** developer
-**I want** document metadata pinned to IPFS via Pinata
-**So that** the metadata pointer is content-addressed and persistent.
+### E05-05 · Supply overview
+**As an** Issuer
+**I want** to see the current supply state of my bond token
+**So that** I know how much has been minted vs. the maximum.
 
 **Acceptance criteria**
-- [ ] JSON metadata: `{ name, type, projectId, anchorDate }`
-- [ ] Pinned to Pinata on upload → CID returned
-- [ ] CID stored as `metadataURI` in the on-chain anchor
+- [ ] Display: `totalSupply` / `maxSupply` with progress bar
+- [ ] Number of unique token holders
+- [ ] All data read from on-chain (BondToken contract)
