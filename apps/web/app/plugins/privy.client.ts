@@ -10,7 +10,7 @@
  * The initialized Privy instance is provided via `$privy` for the `useAuth`
  * composable to consume. Application code should never access `$privy` directly.
  *
- * @see ADR-004 for the rationale behind choosing Privy over Dynamic.xyz
+ * @see ADR-003 for the rationale behind choosing Privy over Dynamic.xyz
  * @see https://docs.privy.io/guide/headless/setup
  */
 import Privy, { LocalStorage } from "@privy-io/js-sdk-core";
@@ -45,7 +45,7 @@ export default defineNuxtPlugin({
      * Mount the embedded wallet iframe.
      *
      * Privy's embedded wallet requires an invisible iframe to handle key
-     * operations securely (iframe-signer + TEE model, see ADR-004).
+     * operations securely (iframe-signer + TEE model, see ADR-003).
      * We create it once and wire up postMessage communication.
      */
     const iframe = document.createElement("iframe");

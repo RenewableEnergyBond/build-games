@@ -12,7 +12,7 @@
  *   - Session:   `logout()`
  *   - Provider:  `getProvider()` (EIP-1193 for viem/wagmi)
  *
- * @see ADR-004 for Privy vs Dynamic.xyz rationale
+ * @see ADR-003 for Privy vs Dynamic.xyz rationale
  * @see plugins/privy.client.ts for SDK initialization
  */
 import type Privy from "@privy-io/js-sdk-core";

@@ -1,5 +1,5 @@
 /**
- * useViemClients — Viem public & wallet client composable (E03-05).
+ * useViemClients — Viem public & wallet client composable.
  *
  * Provides lazy-initialised viem clients for interacting with Avalanche:
  *   - `getPublicClient()` — HTTP transport, read-only (contract reads, tx receipts)

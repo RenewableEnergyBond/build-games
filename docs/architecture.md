@@ -54,7 +54,7 @@ coverage in `packages/contracts/test/`. Deploy script: `packages/contracts/scrip
 
 #### `LifecycleEventLog.sol`
 - Records typed lifecycle events via `recordEvent(address tokenAddress, EventType, bytes32 docHash, string details)` — restricted to token owner (`BondToken.owner()`)
-- `EventType` enum: `TOKEN_DEPLOYED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
+- `EventType` enum: `ISSUANCE_COMPLETED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
 - `getEventCount(address tokenAddress)` / `getEvent(address tokenAddress, uint256 index)` for reads
 - **Publicly readable** — event timeline is accessible to any address
 - Emits `EventRecorded(address indexed tokenAddress, EventType, bytes32 docHash, address actor, uint256 timestamp)`

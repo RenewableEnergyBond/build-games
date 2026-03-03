@@ -61,7 +61,7 @@ A typed event recorded on-chain to mark a bond milestone.
 
 | Event Type | Description |
 |---|---|
-| `TOKEN_DEPLOYED` | Bond token contract deployed by the issuer |
+| `ISSUANCE_COMPLETED` | Bond token contract deployed and issuance finalised by the issuer |
 | `REPORT_PUBLISHED` | Reporting document published and anchored |
 | `COUPON_SCHEDULED` | Coupon payment date recorded |
 | `PAYMENT_CONFIRMED` | Coupon or redemption payment confirmed |

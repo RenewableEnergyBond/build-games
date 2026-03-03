@@ -3,7 +3,7 @@
  *
  * These types provide a Privy-agnostic interface for the authentication layer,
  * so that the rest of the app does not depend directly on Privy SDK types.
- * If the auth provider changes (see ADR-004 re-evaluation triggers), only
+ * If the auth provider changes (see ADR-003 re-evaluation triggers), only
  * the plugin and composable need updating.
  */
 

@@ -14,7 +14,7 @@ giving stakeholders full visibility into the bond's lifecycle.
 **Acceptance criteria**
 - [ ] Form: select event type (enum), optional linked document hash, optional details text
 - [ ] Event types: `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
-- [ ] Note: `TOKEN_DEPLOYED` and `REPORT_PUBLISHED` are recorded automatically by other flows
+- [ ] Note: `ISSUANCE_COMPLETED` and `REPORT_PUBLISHED` are recorded automatically by other flows
 - [ ] Transaction submitted via viem and confirmed before the event appears in the timeline
 
 ---

@@ -64,11 +64,11 @@ reporting anchoring, and lifecycle tracking.
 **So that** the full bond timeline is auditable.
 
 **Acceptance criteria**
-- [ ] Event types as enum: `TOKEN_DEPLOYED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
-- [ ] `recordEvent(address tokenAddress, EventType, bytes32 docHash, string details)` — restricted to token owner
-- [ ] `getEventCount(address tokenAddress)` / `getEvent(address tokenAddress, uint256 index)` for reads — publicly readable
-- [ ] Emits `EventRecorded(address indexed tokenAddress, EventType, bytes32 docHash, address actor, uint256 timestamp)`
-- [ ] 100% test coverage
+- [x] Event types as enum: `ISSUANCE_COMPLETED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
+- [x] `recordEvent(address tokenAddress, EventType, bytes32 docHash, string details)` — restricted to token owner
+- [x] `getEventCount(address tokenAddress)` / `getEvent(address tokenAddress, uint256 index)` for reads — publicly readable
+- [x] Emits `EventRecorded(address indexed tokenAddress, EventType, bytes32 docHash, address actor, uint256 timestamp)`
+- [x] 100% test coverage
 
 ---
 
