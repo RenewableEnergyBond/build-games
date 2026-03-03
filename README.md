@@ -1,14 +1,15 @@
-# Rebond — Compliance-First Renewable Bond Financing
+# Rebond — Bond Tokenisation & Reporting Platform on Avalanche
 
-> Transparency and auditability layer for renewable energy bond financing on Avalanche C-Chain.
+> Tokenise bonds. Manage investors. Publish transparent reporting. All on Avalanche C-Chain.
 
-Rebond enables licensed investment firms to anchor key documents and record bond lifecycle events
-on-chain, producing a tamper-evident audit trail for professional stakeholders.
-It is **not** a trading or placement platform.
+Rebond enables issuers to deploy tokenised bond instruments (ERC-20 security tokens) on
+Avalanche, manage an investor whitelist, and publish structured reporting with on-chain
+integrity anchoring — all through a guided web interface.
 
-> **Compliance notice** — Primary issuance, KYC/KYB, and the legal investor registry remain under
-> the responsibility of a **licensed MiFID intermediary**. The blockchain layer provides auditability
-> and operational efficiency; it does not replace regulated processes.
+> **Regulatory model** — Rebond is a technical tool for issuers. The issuer bears full
+> regulatory responsibility and explicitly accepts this obligation before deploying any
+> token contract. Rebond does not handle distribution, secondary trading, settlement,
+> or custody.
 
 ---
 
@@ -36,13 +37,15 @@ apps/
       components/     → Vue components (LoginButton, UserMenu, RequireRole, admin/*)
       composables/    → Reactive composables (useAuth, usePermissions, useRoleManager…)
       middleware/     → Nuxt route guards (auth middleware)
-      pages/          → File-based routing (/, /admin/roles)
+      pages/          → File-based routing (/, /admin/roles, /bonds/*)
       plugins/        → Client plugins (privy, supabase)
-      types/          → TypeScript interfaces (auth, roles)
+      types/          → TypeScript interfaces (auth, roles, bonds)
     server/
       utils/          → Server-only Supabase client (service role)
 packages/
   contracts/          → Foundry project (Solidity ^0.8.28, OpenZeppelin 5.x)
+                        Platform: RoleManager, BondFactory, ReportingAnchor, LifecycleEventLog
+                        Per-bond: BondToken (ERC-20 + whitelist + pausable + metadata)
   shared/             → ABIs, TypeScript types, constants, deployment addresses
 docs/
   adr/                → Architecture Decision Records
@@ -121,3 +124,4 @@ CI runs on every push and pull request to `main`:
 
 This software is a prototype produced for the Avalanche Build Games programme.
 It does not constitute financial advice, an offer to sell securities, or a regulated service.
+The issuer assumes full regulatory responsibility for any bond token deployed via this platform.

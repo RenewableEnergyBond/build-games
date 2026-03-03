@@ -2,79 +2,74 @@
 
 ## Overview
 
-Rebond is a **transparency layer for renewable energy bond financing**.
-It enables licensed investment firms to anchor key documents and record lifecycle events
-on Avalanche C-Chain, producing a tamper-evident audit trail for professional stakeholders.
+Rebond is a **bond tokenisation and reporting platform on Avalanche**.
+It enables issuers (financial institutions, corporates) to deploy tokenised bond
+instruments (ERC-20 security tokens) on Avalanche C-Chain, manage an investor
+whitelist, and publish structured reporting — all through a guided web interface.
 
-> Primary issuance, KYC/KYB, and the legal investor registry remain with the **licensed MiFID intermediary**.
-> The on-chain layer adds auditability — it does not replace regulated processes.
+> **Regulatory posture** — Rebond is a technical tool for the issuer.
+> The issuer bears full regulatory responsibility for the issuance and explicitly
+> accepts this obligation before deploying any token contract.
+> Rebond does not perform distribution, secondary trading, settlement, or custody.
 
 ---
 
 ## Core Entities
 
-### Project (SPV)
-A renewable energy project (solar farm, wind park, etc.) structured as a Special Purpose Vehicle.
-- Has a name, technology type, location, and lifecycle stage
-- Groups all associated documents and events
-- Visible to invited stakeholders based on their role
+### Bond Token
+A tokenised bond instrument represented as an **ERC-20 security token** with transfer
+restrictions. Each bond token is deployed as a separate smart contract via the `BondFactory`.
 
-**`projectId` derivation**: the unique on-chain identifier is a `bytes32` computed client-side
-at project creation time:
+- **ERC-20 standard** — fungible, composable with DeFi and institutional tooling
+- **Whitelist-gated transfers** — only addresses on the investor whitelist can receive tokens
+- **Pausable** — the issuer can freeze all transfers (regulatory hold, corporate action)
+- **Max supply** — hard cap set at deployment, enforced on-chain
+- **Bond metadata on-chain** — nominal value, coupon rate, coupon frequency, issuance date,
+  maturity date
+- **Issuer engagement** — the deploying address must explicitly accept regulatory responsibility
+  before the factory deploys the contract
 
-```solidity
-bytes32 projectId = keccak256(abi.encode(supabaseProjectUUID));
-```
-
-where `supabaseProjectUUID` is the UUID assigned by the database at the moment the project row
-is created. This ties every on-chain record unambiguously to its off-chain entry without
-exposing any metadata on-chain. Both the UUID and the derived `projectId` are stored in Supabase.
+**Token identifier**: each deployed `BondToken` has a unique contract address on C-Chain.
+The address is stored in Supabase alongside off-chain metadata (project description,
+documents, reporting data).
 
 **Lifecycle states**
 
 | State | Description | Triggered by |
 |---|---|---|
-| `DRAFT` | Project created; issuance not yet started | Project creation |
-| `ISSUANCE` | Bond issuance underway by the licensed firm | `ISSUANCE_COMPLETED` event |
-| `ACTIVE` | Issuance closed; bond is live; coupons and reports expected | `PACKAGE_ANCHORED` event |
+| `DRAFT` | Bond configured locally; contract not yet deployed | Bond creation form |
+| `ISSUED` | Contract deployed on-chain; token is live | Successful deployment tx |
+| `ACTIVE` | Investors whitelisted and tokens minted; reporting ongoing | First mint |
 | `MATURED` | Bond has reached its maturity date | `MATURITY_REACHED` event |
 
-The current state is derived from the latest relevant lifecycle event read via the Envio
-indexer — it is never stored explicitly on-chain.
+### Investor Whitelist
+An on-chain registry of addresses authorised to receive bond tokens.
 
-### Document
-A file (PDF, report, term sheet…) published in the context of a project.
-- The **file itself** is stored privately (Cloudflare R2)
-- A `keccak256` hash is anchored on-chain as an integrity proof
-- A metadata pointer (IPFS CID) references the document context off-chain
+- Managed by the issuer (owner of the `BondToken` contract)
+- Represents the on-chain reflection of off-chain KYC/KYB decisions
+- Transfers to non-whitelisted addresses are rejected at the contract level
+- Adding/removing investors emits `AddressWhitelisted` / `AddressRemovedFromWhitelist`
 
-### Document Anchor
-The on-chain record of a document's integrity.
-- Fields: `docHash`, `metadataURI`, `actor`, `timestamp`
-- Immutable once written — provides tamper-evidence
+### Reporting Data
+Structured project finance and ESG data published by the issuer post-issuance.
 
-### Issuance Package
-A special anchor grouping the closing documents of a bond issuance:
-final term sheet, subscription memorandum, closing memo.
-- Acts as a **closing proof** — verifiable record that issuance occurred
-- Does not encode financial terms or investor data on-chain
-- Anchored via `anchorIssuancePackage(projectId, docHashes[], issuanceRef)` — `ISSUER_ROLE` only
-- Automatically records a `PACKAGE_ANCHORED` lifecycle event
-- One package per project (duplicate anchoring is rejected)
+- Anchored on a dedicated **reporting contract** (`ReportingAnchor`) linked to the bond token
+- Includes document hash (integrity proof) + metadata URI (structured data pointer)
+- Publicly readable — any address can verify report integrity
+- Types: ESG reports, performance reports, coupon notices, financial statements
 
 ### Lifecycle Event
-A typed event recorded on-chain to mark a project milestone.
+A typed event recorded on-chain to mark a bond milestone.
 
 | Event Type | Description |
 |---|---|
-| `ISSUANCE_COMPLETED` | Bond issuance finalized by the licensed firm |
-| `PACKAGE_ANCHORED` | Issuance package closing proof recorded |
-| `REPORT_PUBLISHED` | Investor / ESG report published and anchored |
+| `TOKEN_DEPLOYED` | Bond token contract deployed by the issuer |
+| `REPORT_PUBLISHED` | Reporting document published and anchored |
 | `COUPON_SCHEDULED` | Coupon payment date recorded |
 | `PAYMENT_CONFIRMED` | Coupon or redemption payment confirmed |
 | `MATURITY_REACHED` | Bond reached its maturity date |
 
-Each event references: `eventType`, `projectId`, `docHash` (optional — `bytes32(0)` if none), `details` (free-text), `actor`, `timestamp`.
+Each event references: `eventType`, `tokenAddress`, `docHash` (optional), `details`, `actor`, `timestamp`.
 
 ---
 
@@ -82,49 +77,66 @@ Each event references: `eventType`, `projectId`, `docHash` (optional — `bytes3
 
 | Role | Capabilities |
 |---|---|
-| **Issuer** | Create projects, anchor documents, record lifecycle events |
-| **Operator** | Publish reports, record operational events (coupons, payments) |
-| **Viewer** | Read-only access to project page, documents, and event timeline |
+| **Admin** | Platform administration, grant/revoke roles |
+| **Issuer** | Deploy bond tokens, manage whitelist, mint, publish reporting |
+| **Viewer** | Public read-only access to token info and reporting data |
 
-Role assignment is controlled on-chain (`AccessControl`) and mirrored in Supabase RLS
-for efficient, authenticated read access.
+Role assignment is controlled on-chain (`AccessControl` via `RoleManager`) and mirrored
+in Supabase RLS for efficient, authenticated read access.
+
+> **Note on Viewer role**: bond token metadata and published reports are designed to be
+> **publicly accessible**. The Viewer role gates access to the Rebond web interface and
+> off-chain documents stored in Supabase/R2, not to on-chain data which is inherently public.
 
 ---
 
 ## Key Workflows
 
-### 1. Document Publishing
-1. Operator uploads file → stored in Cloudflare R2
+### 1. Bond Issuance (Issuer Flow)
+1. Issuer connects wallet and authenticates via Privy
+2. Fills bond creation form: name, symbol, nominal value, coupon rate, frequency, dates, max supply
+3. **☑️ Accepts regulatory responsibility** (mandatory checkbox — contract deployment blocked without it)
+4. `BondFactory` deploys a new `BondToken` contract on Avalanche C-Chain
+5. Token address stored in Supabase; bond appears in issuer dashboard
+
+### 2. Investor Whitelist Management
+1. Issuer adds investor Ethereum addresses to the whitelist via the web interface
+2. Each `whitelistAddress(address)` call emits an on-chain event
+3. KYC/KYB verification is performed **off-chain** by the issuer — the whitelist is
+   the on-chain reflection of that decision
+4. Issuer can remove addresses if needed (revocation)
+
+### 3. Token Minting
+1. Issuer mints tokens to whitelisted investor addresses
+2. `maxSupply` enforced on-chain — minting beyond the cap reverts
+3. Each `mint(address, amount)` emits a standard ERC-20 `Transfer` event from `address(0)`
+
+### 4. Reporting & Document Publishing
+1. Issuer uploads report (PDF, structured data) → stored in Cloudflare R2
 2. Client computes `keccak256` hash locally
-3. Hash + metadata URI anchored on-chain via `DocumentAnchor`
-4. Document becomes visible to authorized Viewers
+3. Hash + metadata URI anchored on-chain via `ReportingAnchor`
+4. `REPORT_PUBLISHED` lifecycle event recorded
+5. Report is **publicly visible** — anyone can verify its integrity
 
-### 2. Issuance Package Anchoring
-1. Licensed firm completes issuance off-chain
-2. Issuer groups closing documents → calls `anchorIssuancePackage` with all doc hashes + reference
-3. A `PACKAGE_ANCHORED` lifecycle event is automatically recorded on-chain
-4. `IssuancePackageAnchored` + `EventRecorded` events emitted
-5. Closing proof is permanently verifiable by any stakeholder via `getIssuancePackage`
-
-### 3. Document Verification
-1. Viewer downloads a document
-2. Client recomputes `keccak256` hash locally
-3. Hash is compared against the on-chain anchor
-4. UI displays ✅ match or ⚠️ mismatch
-
-### 4. Report Publishing (ESG / Performance)
-1. Operator fills report form → data saved in Supabase
-2. Report PDF generated → hash anchored on-chain
-3. `REPORT_PUBLISHED` event recorded
-4. Dashboard updated for all authorized Viewers
+### 5. Public Access
+1. Any user with the bond token address can view:
+   - Token metadata (name, symbol, supply, bond terms)
+   - Investor count and whitelist status (public on-chain data)
+   - Published reports with integrity verification
+   - Lifecycle event timeline
+2. No wallet or authentication required for read-only public data
 
 ---
 
 ## Compliance Boundaries
 
-| In scope (Rebond) | Out of scope (MiFID intermediary) |
+| In scope (Rebond — technical tool) | Out of scope (Issuer responsibility) |
 |---|---|
-| Document integrity proofs | KYC / KYB |
-| Lifecycle audit trail | Legal investor registry |
-| Role-based access to project data | Bond subscription and settlement |
-| ESG reporting transparency | Regulated advice or placement |
+| Token deployment infrastructure | KYC / KYB of investors |
+| Whitelist management interface | Legal qualification of investors |
+| Reporting publication & anchoring | Prospectus / regulatory filings |
+| Lifecycle event recording | Distribution & settlement |
+| Public transparency dashboard | Custody of investor funds |
+
+> **Key principle**: Rebond provides the tool. The issuer assumes the regulatory obligation.
+> This is enforced via the mandatory engagement checkbox before any contract deployment.

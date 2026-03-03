@@ -9,17 +9,18 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 | # | Deliverable | Status |
 |---|---|---|
 | 1 | Functional prototype — deployed demo accessible via URL | ⏳ |
-| 2 | GitHub repository with complete, documented code | ✅ E01 + E02 + E03 done |
-| 3 | Technical implementation notes (contracts, data model, architecture) | ✅ Contracts + auth + roles documented |
+| 2 | GitHub repository with complete, documented code | ⏳ Pivot in progress |
+| 3 | Technical implementation notes (contracts, data model, architecture) | ⏳ Pivot in progress |
 | 4 | Product walkthrough video (≤ 5 minutes) | ⏳ |
 
 ### Walkthrough Video Must Cover
 
-- [ ] Project / SPV page (overview, documents, lifecycle stage indicator)
-- [ ] Document anchoring + integrity verification flow
-- [ ] Issuance package anchoring (closing proof)
-- [ ] Lifecycle event timeline (audit trail)
-- [ ] Report publishing workflow (ESG + performance metrics)
+- [ ] Issuer onboarding: connect wallet, accept regulatory engagement
+- [ ] Bond token deployment via BondFactory (with engagement checkbox)
+- [ ] Investor whitelist management (add/remove addresses)
+- [ ] Token minting to whitelisted investors
+- [ ] Report publishing with on-chain integrity anchor
+- [ ] Public bond page: token info, reporting, lifecycle timeline (no auth required)
 
 ---
 
@@ -27,8 +28,10 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 
 | Metric | Target (demo) |
 |---|---|
-| Document anchors written | ≥ 5 |
+| Bond tokens deployed via BondFactory | ≥ 2 |
+| Report anchors written | ≥ 3 |
 | Lifecycle events recorded | ≥ 3 |
+| Investors whitelisted | ≥ 3 |
 | Unique actor addresses interacting | ≥ 2 |
 
 ---
@@ -37,9 +40,9 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 
 | Metric | Target (demo) |
 |---|---|
-| Projects / SPVs showcased in the prototype | ≥ 1 |
+| Complete issuer flow demonstrated end-to-end | ≥ 1 |
 | Reports published with on-chain anchor | ≥ 2 |
-| Dashboard views / downloads during demo validation | Qualitative — reviewed by jury |
+| Public bond page accessible without authentication | ≥ 1 |
 
 ---
 
@@ -50,14 +53,16 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 | Network | Avalanche Fuji testnet |
 | Frontend | Vercel preview deployment (auto-deployed from `main`) |
 | Contracts | Verified on Snowtrace (Fuji) |
-| Seed data | ≥ 1 project with documents, 1 issuance package, full lifecycle timeline |
+| Seed data | ≥ 1 bond with whitelist, minted tokens, published reports, full lifecycle timeline |
 
 ---
 
 ## Notes
 
-- The prototype must make the **compliance framing explicit in the UI** — the role of the
-  blockchain layer (auditability only) and the disclaimer must be visible to reviewers.
+- The prototype must make the **issuer engagement model explicit in the UI** — the regulatory
+  responsibility checkbox and its implications must be visible to reviewers.
+- The **public bond page** (token info + reporting) should be accessible without wallet
+  connection or authentication — this demonstrates the transparency value proposition.
 - KPIs are indicative targets for the programme review panel, not production SLAs.
 - Technical implementation notes are covered by [docs/architecture.md](architecture.md) and
   [docs/domain.md](domain.md); supplement with inline code documentation as needed.

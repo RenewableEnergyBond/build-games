@@ -1,8 +1,13 @@
 # Copilot Instructions — Rebond MVP
 
 ## Project Context
-Rebond is a compliance-first renewable bond financing platform.
-The blockchain layer provides **auditability only** — it does not replace regulated intermediaries.
+Rebond is a **bond tokenisation and reporting platform on Avalanche**.
+Issuers deploy ERC-20 security tokens via a guided web interface, manage an investor whitelist,
+and publish structured reporting with on-chain integrity anchoring.
+
+> **Regulatory model**: Rebond is a technical tool. The issuer bears full regulatory responsibility
+> and explicitly accepts this obligation before deploying any token contract.
+> Rebond does not handle distribution, secondary trading, settlement, or custody.
 
 ## Reference Documents
 - **Architecture & Stack** → `docs/architecture.md`
@@ -11,9 +16,15 @@ The blockchain layer provides **auditability only** — it does not replace regu
 Always consult these before generating code. They are the source of truth for technology choices and business logic.
 
 ## Monorepo Layout
-- `apps/web` — frontend application
-- `packages/contracts` — smart contracts
+- `apps/web` — frontend application (Nuxt 3)
+- `packages/contracts` — smart contracts (Foundry)
 - `packages/shared` — shared ABIs, types, constants
+
+## Smart Contract Architecture
+- **Platform contracts** (deployed once): `RoleManager`, `BondFactory`, `ReportingAnchor`, `LifecycleEventLog`
+- **Per-bond contracts** (deployed per issuance): `BondToken` (ERC-20 + whitelist + pausable + bond metadata)
+- `BondFactory` deploys `BondToken` instances and requires issuer engagement acceptance
+- `ReportingAnchor` and `LifecycleEventLog` are keyed by **token address** (not projectId)
 
 ## Code Quality
 - All code and comments in **English**
@@ -34,10 +45,11 @@ Follow **Conventional Commits**: `feat:`, `fix:`, `chore:`, `docs:`, `test:`
 Scope by package when relevant: `feat(contracts):`, `fix(web):`, `chore(shared):`
 
 ## Security & Compliance Guardrails
-- **Sensitive documents are never stored on-chain** — only their hash
+- **Report documents are never stored on-chain** — only their `keccak256` hash
 - **Role checks must exist at both layers** — on-chain (contracts) and off-chain (database)
 - **Never log or expose** private keys, seeds, or API secrets in code or terminal output
-- **No regulated logic on-chain** — issuance, KYC, investor registry stay off-chain with the licensed intermediary
+- **Issuer engagement is mandatory** — no contract deployment without explicit acceptance
+- **Public data by design** — token metadata and report anchors are publicly readable on-chain
 
 ## When in Doubt
 - If a decision involves **tech stack** → check `docs/architecture.md`

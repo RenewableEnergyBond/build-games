@@ -32,41 +32,71 @@ packages/
 
 ## Smart Contracts (Avalanche C-Chain)
 
-All three contracts are implemented in `packages/contracts/src/` with full test coverage
-in `packages/contracts/test/`. Deploy script: `packages/contracts/script/Deploy.s.sol`.
+### Platform Contracts (deployed once)
 
-### `RoleManager.sol`
+Platform-level contracts are implemented in `packages/contracts/src/` with full test
+coverage in `packages/contracts/test/`. Deploy script: `packages/contracts/script/Deploy.s.sol`.
+
+#### `RoleManager.sol`
 - Extends OpenZeppelin `AccessControl`
-- Roles: `ISSUER_ROLE`, `OPERATOR_ROLE`, `VIEWER_ROLE` (stored as `keccak256` hashes)
+- Roles: `ISSUER_ROLE`, `VIEWER_ROLE` (stored as `keccak256` hashes)
 - Deployer receives `DEFAULT_ADMIN_ROLE` — can grant/revoke all other roles
 - Every role grant/revoke emits auditable `RoleGranted` / `RoleRevoked` events (from OZ)
 
-### `DocumentAnchor.sol`
-- Stores `keccak256` hash + metadata URI per `(projectId, docHash)` pair
-- `anchorDocument(bytes32 projectId, bytes32 docHash, string metadataURI)` — restricted to `ISSUER_ROLE` or `OPERATOR_ROLE`
-- Duplicate `(projectId, docHash)` is rejected (`DuplicateAnchor` error)
-- `getAnchor(bytes32 projectId, bytes32 docHash)` → `(metadataURI, actor, timestamp)`
-- Emits `DocumentAnchored(bytes32 indexed projectId, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
+#### `BondFactory.sol` *(new)*
+- Deploys new `BondToken` instances on behalf of authorised issuers
+- Enforces that the caller holds `ISSUER_ROLE` (via `RoleManager`)
+- Requires `issuerEngagement == true` — the issuer must explicitly accept regulatory
+  responsibility before deployment proceeds
+- Stores a registry of all deployed bond token addresses
+- Emits `BondTokenDeployed(address indexed tokenAddress, address indexed issuer, string name, string symbol, uint256 timestamp)`
 
-### `LifecycleEventLog.sol`
-- Records typed lifecycle events via `recordEvent(bytes32 projectId, EventType, bytes32 docHash, string details)` — restricted to `ISSUER_ROLE` or `OPERATOR_ROLE`
-- `EventType` enum: `ISSUANCE_COMPLETED`, `PACKAGE_ANCHORED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
-- `anchorIssuancePackage(bytes32 projectId, bytes32[] docHashes, string issuanceRef)` — restricted to `ISSUER_ROLE` only; also records a `PACKAGE_ANCHORED` lifecycle event automatically
-- `getEventCount(bytes32 projectId)` / `getEvent(bytes32 projectId, uint256 index)` for reads
-- `getIssuancePackage(bytes32 projectId)` → `(docHashes[], issuanceRef, actor, timestamp)`
-- Emits `EventRecorded(bytes32 indexed projectId, EventType, bytes32 docHash, address actor, uint256 timestamp)`
-- Emits `IssuancePackageAnchored(bytes32 indexed projectId, bytes32[] docHashes, string issuanceRef, address actor, uint256 timestamp)`
+#### `ReportingAnchor.sol` *(adapted from DocumentAnchor)*
+- Stores `keccak256` hash + metadata URI per `(tokenAddress, docHash)` pair
+- `anchorReport(address tokenAddress, bytes32 docHash, string metadataURI)` — restricted to token owner (issuer)
+- Duplicate `(tokenAddress, docHash)` is rejected (`DuplicateAnchor` error)
+- `getAnchor(address tokenAddress, bytes32 docHash)` → `(metadataURI, actor, timestamp)`
+- **Publicly readable** — any address can call `getAnchor` and verify report integrity
+- Emits `ReportAnchored(address indexed tokenAddress, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
+
+#### `LifecycleEventLog.sol` *(adapted)*
+- Records typed lifecycle events via `recordEvent(address tokenAddress, EventType, bytes32 docHash, string details)` — restricted to token owner (issuer)
+- `EventType` enum: `TOKEN_DEPLOYED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
+- `getEventCount(address tokenAddress)` / `getEvent(address tokenAddress, uint256 index)` for reads
+- **Publicly readable** — event timeline is accessible to any address
+- Emits `EventRecorded(address indexed tokenAddress, EventType, bytes32 docHash, address actor, uint256 timestamp)`
+
+### Per-Bond Contracts (deployed per issuance)
+
+#### `BondToken.sol` *(new)*
+- ERC-20 security token with transfer restrictions
+- Extends: `ERC20`, `Ownable`, `Pausable`
+- **Whitelist**: `whitelistAddress(address)` / `removeFromWhitelist(address)` — owner only
+- **Transfer restriction**: `_update()` override rejects transfers to non-whitelisted addresses
+- **Mint**: `mint(address to, uint256 amount)` — owner only, enforces `maxSupply`
+- **Pause**: `pause()` / `unpause()` — owner only, freezes all transfers
+- **Bond metadata**: `nominalValue`, `couponRate`, `couponFrequency`, `issuanceDate`, `maturityDate` — stored on-chain, updatable by owner via `updateBondMetadata()`
+- **Issuer engagement**: `issuerHasAcceptedTerms` flag set at construction, immutable
+- Emits standard ERC-20 events + `AddressWhitelisted`, `AddressRemovedFromWhitelist`, `BondMetadataUpdated`
 
 ### Contract Dependency Graph
 
 ```
-RoleManager (standalone)
-  └─ referenced by DocumentAnchor (role checks)
-  └─ referenced by LifecycleEventLog (role checks)
-                      └─ also references DocumentAnchor
+RoleManager (standalone — platform-level access control)
+  └─ referenced by BondFactory (issuer role check)
+
+BondFactory (deploys BondToken instances)
+  └─ creates BondToken (per bond)
+
+ReportingAnchor (standalone — report integrity)
+  └─ keyed by token address (not projectId)
+
+LifecycleEventLog (standalone — event timeline)
+  └─ keyed by token address (not projectId)
 ```
 
-Deploy order: RoleManager → DocumentAnchor → LifecycleEventLog.
+Deploy order: RoleManager → BondFactory, ReportingAnchor, LifecycleEventLog.
+`BondToken` instances are deployed dynamically by `BondFactory`.
 
 ---
 
@@ -117,17 +147,18 @@ components/RequireRole.vue     → conditional rendering wrapper by permission k
 
 ### Permission Matrix
 
-| Permission              | Admin | Issuer | Operator | Viewer |
-|-------------------------|:-----:|:------:|:--------:|:------:|
-| canGrantRoles           |   ✓   |        |          |        |
-| canRevokeRoles          |   ✓   |        |          |        |
-| canAccessAdmin          |   ✓   |        |          |        |
-| canCreateProject        |   ✓   |   ✓    |          |        |
-| canAnchorDocuments      |   ✓   |   ✓    |          |        |
-| canPublishReports       |   ✓   |   ✓    |    ✓     |        |
-| canLogLifecycleEvents   |   ✓   |   ✓    |    ✓     |        |
-| canViewProjects         |   ✓   |   ✓    |    ✓     |   ✓    |
-| canViewDocuments        |   ✓   |   ✓    |    ✓     |   ✓    |
+| Permission              | Admin | Issuer | Viewer |
+|-------------------------|:-----:|:------:|:------:|
+| canGrantRoles           |   ✓   |        |        |
+| canRevokeRoles          |   ✓   |        |        |
+| canAccessAdmin          |   ✓   |        |        |
+| canDeployBond           |   ✓   |   ✓    |        |
+| canManageWhitelist      |   ✓   |   ✓    |        |
+| canMintTokens           |   ✓   |   ✓    |        |
+| canPublishReports       |   ✓   |   ✓    |        |
+| canLogLifecycleEvents   |   ✓   |   ✓    |        |
+| canViewBonds            |   ✓   |   ✓    |   ✓    |
+| canViewReports          |   ✓   |   ✓    |   ✓    |
 
 ---
 
@@ -136,22 +167,39 @@ components/RequireRole.vue     → conditional rendering wrapper by permission k
 ```
 User (browser)
   │
-  ├─ Auth ──────────────────→ Privy
+  ├─ Auth ──────────────────→ Privy (email OTP + embedded wallet)
   │
-  ├─ Project data / reports → Supabase (RLS enforced per role)
+  ├─ Bond metadata / reports → Supabase (RLS enforced per role)
   │
-  ├─ Document upload ───────→ Cloudflare R2 (private)
+  ├─ Report upload ─────────→ Cloudflare R2 (private)
   │     └─ hash computed client-side (keccak256)
   │
   ├─ Metadata pointer ──────→ Pinata (IPFS CID stored off-chain)
   │
   └─ On-chain writes ───────→ viem → Avalanche C-Chain
-                                  ├─ DocumentAnchor
-                                  └─ LifecycleEventLog
-                                          │
-                                    Envio Indexer
-                                    (audit timeline API)
+        │                        ├─ BondFactory (deploy)
+        │                        ├─ BondToken (whitelist, mint, pause)
+        │                        ├─ ReportingAnchor (report hashes)
+        │                        └─ LifecycleEventLog (events)
+        │
+        │  On-chain reads ──→ viem → BondToken (public: name, supply, metadata, whitelist)
+        │                        ├─ ReportingAnchor (public: report hashes)
+        │                        └─ LifecycleEventLog (public: event timeline)
+        │
+        └─ Event indexing ──→ Envio Indexer → GraphQL API
 ```
+
+### Public vs. Authenticated Access
+
+| Data | Access | Source |
+|---|---|---|
+| Token metadata (name, symbol, supply, bond terms) | **Public** | On-chain (BondToken) |
+| Whitelist status | **Public** | On-chain (BondToken) |
+| Report anchors (hash + metadata URI) | **Public** | On-chain (ReportingAnchor) |
+| Lifecycle event timeline | **Public** | On-chain (LifecycleEventLog) |
+| Report documents (PDF files) | **Authenticated** | Cloudflare R2 (signed URL) |
+| Off-chain project metadata | **Authenticated** | Supabase (RLS) |
+| Issuer actions (deploy, mint, whitelist) | **Issuer only** | On-chain (owner checks) |
 
 ---
 
@@ -165,8 +213,10 @@ role change history).
 
 | Contract | Event | Consumed by |
 |---|---|---|
-| `DocumentAnchor` | `DocumentAnchored` | Document list, verification flow |
-| `LifecycleEventLog` | `EventRecorded` | Audit trail timeline |
+| `BondFactory` | `BondTokenDeployed` | Bond listing, issuer dashboard |
+| `BondToken` | `Transfer`, `AddressWhitelisted`, `AddressRemovedFromWhitelist` | Investor list, token activity feed |
+| `ReportingAnchor` | `ReportAnchored` | Report list, public verification |
+| `LifecycleEventLog` | `EventRecorded` | Lifecycle timeline |
 | `RoleManager` | `RoleGranted`, `RoleRevoked` | Role sync webhook → Supabase |
 
 ### Role Sync Flow
@@ -194,10 +244,12 @@ See [ADR-003](adr/ADR-003-role-mirroring.md) for the full rationale.
 
 The Envio indexer exposes a GraphQL endpoint consumed by the frontend:
 
-- `documentAnchors(projectId, cursor, limit)` — paginated anchors ordered by timestamp
-- `lifecycleEvents(projectId, cursor, limit)` — paginated timeline ordered by timestamp
+- `bondTokens(issuer, cursor, limit)` — paginated list of deployed bonds
+- `reportAnchors(tokenAddress, cursor, limit)` — paginated report anchors ordered by timestamp
+- `lifecycleEvents(tokenAddress, cursor, limit)` — paginated timeline ordered by timestamp
+- `tokenTransfers(tokenAddress, cursor, limit)` — ERC-20 transfer history
 
-Both queries use cursor-based pagination to support projects with large event histories.
+Both queries use cursor-based pagination to support bonds with large event histories.
 
 ---
 
@@ -210,8 +262,12 @@ Both queries use cursor-based pagination to support projects with large event hi
 - **Role mirroring** — on-chain roles (`AccessControl`) are mirrored in Supabase RLS for
   efficient read-only queries without RPC calls. Sync is driven by Envio indexer events →
   Supabase Edge Function. See [ADR-003](adr/ADR-003-role-mirroring.md).
-- **Compliance framing** — the chain layer is an audit trail only; KYC/KYB and investor
-  registry stay with the licensed MiFID intermediary.
+- **Issuer responsibility model** — Rebond is a technical tool; the issuer explicitly accepts
+  regulatory responsibility before deploying any bond token. The engagement is recorded
+  immutably in the `BondToken` constructor (`issuerHasAcceptedTerms = true`).
+- **Public reporting** — bond token metadata and published reports are publicly readable
+  on-chain. This aligns with the transparency objective: anyone can verify the integrity
+  of published reports without authentication.
 - **Privy for institutional UX** — stakeholders can authenticate via email (embedded wallet)
   without prior crypto experience; no blockchain knowledge required.
   See [ADR-004](adr/ADR-004-auth-provider.md).
@@ -219,3 +275,5 @@ Both queries use cursor-based pagination to support projects with large event hi
   rather than raw role hashes, making the permission model a single-file concern
   (`composables/usePermissions.ts`). Guards operate at three levels: navigation filtering,
   route middleware, and `<RequireRole>` component wrappers.
+- **Factory pattern for bond deployment** — `BondFactory` creates `BondToken` instances,
+  ensuring consistent configuration and providing a registry of all deployed bonds.
