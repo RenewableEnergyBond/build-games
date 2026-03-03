@@ -10,6 +10,7 @@ and publish structured reporting with on-chain integrity anchoring.
 > Rebond does not handle distribution, secondary trading, settlement, or custody.
 
 ## Reference Documents
+- **Product Vision** → `docs/vision.md`
 - **Architecture & Stack** → `docs/architecture.md`
 - **Domain Model & Workflows** → `docs/domain.md`
 

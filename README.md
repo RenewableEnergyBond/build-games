@@ -17,6 +17,7 @@ integrity anchoring — all through a guided web interface.
 
 | Document | Description |
 |---|---|
+| [Vision](docs/vision.md) | Product vision, problem statement, design principles, MVP scope |
 | [Architecture](docs/architecture.md) | Stack, contracts, data flow, design decisions |
 | [Domain Model](docs/domain.md) | Entities, roles, workflows, compliance boundaries |
 | [Roadmap](docs/roadmap.md) | Post-MVP vision: Avalanche L1, ICM/Warp Messaging |
