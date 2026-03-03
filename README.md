@@ -34,23 +34,18 @@ integrity anchoring — all through a guided web interface.
 apps/
   web/                → Nuxt 3 frontend (Vue 3, TypeScript, Nuxt UI v4)
     app/
-      components/     → Vue components (LoginButton, UserMenu, RequireRole, admin/*)
-      composables/    → Reactive composables (useAuth, usePermissions, useRoleManager…)
-      middleware/     → Nuxt route guards (auth middleware)
-      pages/          → File-based routing (/, /admin/roles, /bonds/*)
-      plugins/        → Client plugins (privy, supabase)
-      types/          → TypeScript interfaces (auth, roles, bonds)
-    server/
-      utils/          → Server-only Supabase client (service role)
+      components/     → Vue components (LoginButton, UserMenu)
+      composables/    → Reactive composables (useAuth, useViemClients)
+      pages/          → File-based routing (/, /bonds/*)
+      plugins/        → Client plugins (privy)
+      types/          → TypeScript interfaces (auth)
 packages/
   contracts/          → Foundry project (Solidity ^0.8.28, OpenZeppelin 5.x)
-                        Platform: RoleManager, BondFactory, ReportingAnchor, LifecycleEventLog
+                        Platform: BondFactory, ReportingAnchor, LifecycleEventLog
                         Per-bond: BondToken (ERC-20 + whitelist + pausable + metadata)
   shared/             → ABIs, TypeScript types, constants, deployment addresses
 docs/
   adr/                → Architecture Decision Records
-supabase/
-  migrations/         → SQL migrations (user_roles table, RLS policies)
 backlog/              → Epic-level user stories (E01–E08)
 ```
 
@@ -69,7 +64,6 @@ backlog/              → Epic-level user stories (E01–E08)
 | Service | Purpose | Dashboard |
 |---|---|---|
 | [Privy](https://dashboard.privy.io) | Authentication (email OTP + embedded wallet) | Get your App ID |
-| [Supabase](https://supabase.com) | Off-chain role mirror, RLS-enforced queries | Create a project, run migration |
 | Avalanche Fuji | Testnet for contract deployment | [Faucet](https://faucet.avax.network) |
 
 ---
@@ -84,11 +78,7 @@ pnpm install
 
 # Copy environment variables and fill in values
 cp apps/web/.env.example apps/web/.env
-# Required: NUXT_PUBLIC_PRIVY_APP_ID, NUXT_PUBLIC_SUPABASE_URL,
-#           NUXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
-
-# Run the Supabase migration (in Supabase SQL Editor or via CLI)
-# → supabase/migrations/20260302000000_user_roles.sql
+# Required: NUXT_PUBLIC_PRIVY_APP_ID
 
 # Compile smart contracts
 pnpm --filter @rebond/contracts build   # or: cd packages/contracts && forge build

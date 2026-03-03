@@ -1,12 +1,12 @@
 {
   "fuji": {
-    "RoleManager": "",
-    "DocumentAnchor": "",
+    "BondFactory": "",
+    "ReportingAnchor": "",
     "LifecycleEventLog": ""
   },
   "mainnet": {
-    "RoleManager": "",
-    "DocumentAnchor": "",
+    "BondFactory": "",
+    "ReportingAnchor": "",
     "LifecycleEventLog": ""
   }
 }

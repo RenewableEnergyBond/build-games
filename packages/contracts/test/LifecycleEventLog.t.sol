@@ -2,71 +2,48 @@
 pragma solidity ^0.8.28;
 
 import { Test } from "forge-std/Test.sol";
-import { RoleManager } from "../src/RoleManager.sol";
-import { DocumentAnchor } from "../src/DocumentAnchor.sol";
 import { LifecycleEventLog } from "../src/LifecycleEventLog.sol";
 
-/// @dev Full test suite for LifecycleEventLog — covers E02-03 and E02-04 acceptance criteria.
+/// @dev Minimal mock implementing the IOwnable interface expected by LifecycleEventLog.
+contract MockBondToken {
+    address public owner;
+
+    constructor(address owner_) {
+        owner = owner_;
+    }
+}
+
+/// @dev Full test suite for LifecycleEventLog — covers lifecycle event recording
+///      with ownership-based access control (only token owner can record events).
 contract LifecycleEventLogTest is Test {
-    RoleManager internal rm;
-    DocumentAnchor internal da;
     LifecycleEventLog internal lel;
 
-    address internal admin = makeAddr("admin");
     address internal issuer = makeAddr("issuer");
-    address internal operator = makeAddr("operator");
-    address internal viewer = makeAddr("viewer");
     address internal stranger = makeAddr("stranger");
 
-    bytes32 internal projectId = keccak256("project-1");
+    MockBondToken internal bondToken;
     bytes32 internal docHash = keccak256("document-content");
 
     function setUp() public {
-        rm = new RoleManager(admin);
-        da = new DocumentAnchor(address(rm));
-        lel = new LifecycleEventLog(address(rm), address(da));
-
-        vm.startPrank(admin);
-        rm.grantRole(rm.ISSUER_ROLE(), issuer);
-        rm.grantRole(rm.OPERATOR_ROLE(), operator);
-        rm.grantRole(rm.VIEWER_ROLE(), viewer);
-        vm.stopPrank();
-    }
-
-    // -------------------------------------------------------------------------
-    // Constructor
-    // -------------------------------------------------------------------------
-
-    function test_constructor_setsReferences() public view {
-        assertEq(address(lel.ROLE_MANAGER()), address(rm));
-        assertEq(address(lel.DOCUMENT_ANCHOR()), address(da));
-    }
-
-    function test_constructor_revertsOnZeroRoleManager() public {
-        vm.expectRevert("LifecycleEventLog: roleManager is zero address");
-        new LifecycleEventLog(address(0), address(da));
-    }
-
-    function test_constructor_revertsOnZeroDocumentAnchor() public {
-        vm.expectRevert("LifecycleEventLog: documentAnchor is zero address");
-        new LifecycleEventLog(address(rm), address(0));
+        lel = new LifecycleEventLog();
+        bondToken = new MockBondToken(issuer);
     }
 
     // -------------------------------------------------------------------------
     // recordEvent — happy paths
     // -------------------------------------------------------------------------
 
-    function test_recordEvent_byIssuer() public {
+    function test_recordEvent_byTokenOwner() public {
         vm.warp(1_000_000);
         vm.prank(issuer);
         lel.recordEvent(
-            projectId,
+            address(bondToken),
             LifecycleEventLog.EventType.ISSUANCE_COMPLETED,
             docHash,
             "Issuance finalized"
         );
 
-        assertEq(lel.getEventCount(projectId), 1);
+        assertEq(lel.getEventCount(address(bondToken)), 1);
 
         (
             LifecycleEventLog.EventType eventType,
@@ -74,7 +51,7 @@ contract LifecycleEventLogTest is Test {
             string memory details,
             address actor,
             uint256 ts
-        ) = lel.getEvent(projectId, 0);
+        ) = lel.getEvent(address(bondToken), 0);
 
         assertEq(uint8(eventType), uint8(LifecycleEventLog.EventType.ISSUANCE_COMPLETED));
         assertEq(hash, docHash);
@@ -83,25 +60,13 @@ contract LifecycleEventLogTest is Test {
         assertEq(ts, 1_000_000);
     }
 
-    function test_recordEvent_byOperator() public {
-        vm.prank(operator);
-        lel.recordEvent(
-            projectId,
-            LifecycleEventLog.EventType.REPORT_PUBLISHED,
-            docHash,
-            "Q1 report"
-        );
-
-        assertEq(lel.getEventCount(projectId), 1);
-    }
-
     function test_recordEvent_emitsEvent() public {
         vm.warp(2_000_000);
         vm.prank(issuer);
 
         vm.expectEmit(true, false, false, true);
         emit LifecycleEventLog.EventRecorded(
-            projectId,
+            address(bondToken),
             LifecycleEventLog.EventType.COUPON_SCHEDULED,
             docHash,
             issuer,
@@ -109,7 +74,7 @@ contract LifecycleEventLogTest is Test {
         );
 
         lel.recordEvent(
-            projectId,
+            address(bondToken),
             LifecycleEventLog.EventType.COUPON_SCHEDULED,
             docHash,
             "Coupon Q1"
@@ -119,29 +84,29 @@ contract LifecycleEventLogTest is Test {
     function test_recordEvent_multipleEvents() public {
         vm.startPrank(issuer);
         lel.recordEvent(
-            projectId, LifecycleEventLog.EventType.ISSUANCE_COMPLETED, docHash, "Event 1"
+            address(bondToken), LifecycleEventLog.EventType.ISSUANCE_COMPLETED, docHash, "Event 1"
         );
         lel.recordEvent(
-            projectId, LifecycleEventLog.EventType.REPORT_PUBLISHED, bytes32(0), "Event 2"
+            address(bondToken), LifecycleEventLog.EventType.REPORT_PUBLISHED, bytes32(0), "Event 2"
         );
         lel.recordEvent(
-            projectId, LifecycleEventLog.EventType.MATURITY_REACHED, bytes32(0), "Event 3"
+            address(bondToken), LifecycleEventLog.EventType.MATURITY_REACHED, bytes32(0), "Event 3"
         );
         vm.stopPrank();
 
-        assertEq(lel.getEventCount(projectId), 3);
+        assertEq(lel.getEventCount(address(bondToken)), 3);
     }
 
     function test_recordEvent_withZeroDocHash() public {
         vm.prank(issuer);
         lel.recordEvent(
-            projectId,
+            address(bondToken),
             LifecycleEventLog.EventType.MATURITY_REACHED,
             bytes32(0),
             "Bond matured"
         );
 
-        (, bytes32 hash,,,) = lel.getEvent(projectId, 0);
+        (, bytes32 hash,,,) = lel.getEvent(address(bondToken), 0);
         assertEq(hash, bytes32(0));
     }
 
@@ -149,151 +114,42 @@ contract LifecycleEventLogTest is Test {
     // recordEvent — access control
     // -------------------------------------------------------------------------
 
-    function test_recordEvent_revertsForViewer() public {
-        vm.prank(viewer);
-        vm.expectRevert(LifecycleEventLog.Unauthorized.selector);
-        lel.recordEvent(
-            projectId, LifecycleEventLog.EventType.REPORT_PUBLISHED, docHash, "Denied"
-        );
-    }
-
-    function test_recordEvent_revertsForStranger() public {
+    function test_recordEvent_revertsForNonOwner() public {
         vm.prank(stranger);
         vm.expectRevert(LifecycleEventLog.Unauthorized.selector);
         lel.recordEvent(
-            projectId, LifecycleEventLog.EventType.REPORT_PUBLISHED, docHash, "Denied"
+            address(bondToken), LifecycleEventLog.EventType.REPORT_PUBLISHED, docHash, "Denied"
+        );
+    }
+
+    function test_recordEvent_differentTokensDifferentOwners() public {
+        address otherIssuer = makeAddr("other-issuer");
+        MockBondToken otherToken = new MockBondToken(otherIssuer);
+
+        // otherIssuer can record on otherToken
+        vm.prank(otherIssuer);
+        lel.recordEvent(
+            address(otherToken),
+            LifecycleEventLog.EventType.ISSUANCE_COMPLETED,
+            bytes32(0),
+            "Other bond issued"
+        );
+        assertEq(lel.getEventCount(address(otherToken)), 1);
+
+        // otherIssuer cannot record on bondToken (owned by issuer)
+        vm.prank(otherIssuer);
+        vm.expectRevert(LifecycleEventLog.Unauthorized.selector);
+        lel.recordEvent(
+            address(bondToken), LifecycleEventLog.EventType.REPORT_PUBLISHED, bytes32(0), "Denied"
         );
     }
 
     // -------------------------------------------------------------------------
-    // anchorIssuancePackage — happy path
+    // getEventCount — zero for unknown token
     // -------------------------------------------------------------------------
 
-    function test_anchorIssuancePackage_byIssuer() public {
-        vm.warp(3_000_000);
-
-        bytes32[] memory hashes = new bytes32[](3);
-        hashes[0] = keccak256("term-sheet");
-        hashes[1] = keccak256("subscription-memo");
-        hashes[2] = keccak256("closing-memo");
-
-        vm.prank(issuer);
-        lel.anchorIssuancePackage(projectId, hashes, "ISS-2026-001");
-
-        // Check issuance package
-        (bytes32[] memory storedHashes, string memory ref, address actor, uint256 ts) =
-            lel.getIssuancePackage(projectId);
-
-        assertEq(storedHashes.length, 3);
-        assertEq(storedHashes[0], hashes[0]);
-        assertEq(storedHashes[1], hashes[1]);
-        assertEq(storedHashes[2], hashes[2]);
-        assertEq(ref, "ISS-2026-001");
-        assertEq(actor, issuer);
-        assertEq(ts, 3_000_000);
-
-        // Also records a PACKAGE_ANCHORED lifecycle event
-        assertEq(lel.getEventCount(projectId), 1);
-        (LifecycleEventLog.EventType eventType,,,,) = lel.getEvent(projectId, 0);
-        assertEq(uint8(eventType), uint8(LifecycleEventLog.EventType.PACKAGE_ANCHORED));
-    }
-
-    function test_anchorIssuancePackage_emitsEvents() public {
-        vm.warp(3_000_000);
-
-        bytes32[] memory hashes = new bytes32[](1);
-        hashes[0] = keccak256("doc");
-
-        vm.prank(issuer);
-
-        vm.expectEmit(true, false, false, true);
-        emit LifecycleEventLog.IssuancePackageAnchored(
-            projectId, hashes, "REF-001", issuer, 3_000_000
-        );
-
-        lel.anchorIssuancePackage(projectId, hashes, "REF-001");
-    }
-
-    // -------------------------------------------------------------------------
-    // anchorIssuancePackage — access control
-    // -------------------------------------------------------------------------
-
-    function test_anchorIssuancePackage_revertsForOperator() public {
-        bytes32[] memory hashes = new bytes32[](1);
-        hashes[0] = keccak256("doc");
-
-        vm.prank(operator);
-        vm.expectRevert(LifecycleEventLog.Unauthorized.selector);
-        lel.anchorIssuancePackage(projectId, hashes, "REF-001");
-    }
-
-    function test_anchorIssuancePackage_revertsForViewer() public {
-        bytes32[] memory hashes = new bytes32[](1);
-        hashes[0] = keccak256("doc");
-
-        vm.prank(viewer);
-        vm.expectRevert(LifecycleEventLog.Unauthorized.selector);
-        lel.anchorIssuancePackage(projectId, hashes, "REF-001");
-    }
-
-    function test_anchorIssuancePackage_revertsForStranger() public {
-        bytes32[] memory hashes = new bytes32[](1);
-        hashes[0] = keccak256("doc");
-
-        vm.prank(stranger);
-        vm.expectRevert(LifecycleEventLog.Unauthorized.selector);
-        lel.anchorIssuancePackage(projectId, hashes, "REF-001");
-    }
-
-    // -------------------------------------------------------------------------
-    // anchorIssuancePackage — duplicate rejection
-    // -------------------------------------------------------------------------
-
-    function test_anchorIssuancePackage_revertsDuplicate() public {
-        bytes32[] memory hashes = new bytes32[](1);
-        hashes[0] = keccak256("doc");
-
-        vm.prank(issuer);
-        lel.anchorIssuancePackage(projectId, hashes, "REF-001");
-
-        vm.prank(issuer);
-        vm.expectRevert(
-            abi.encodeWithSelector(LifecycleEventLog.PackageAlreadyAnchored.selector, projectId)
-        );
-        lel.anchorIssuancePackage(projectId, hashes, "REF-002");
-    }
-
-    // -------------------------------------------------------------------------
-    // anchorIssuancePackage — empty hashes
-    // -------------------------------------------------------------------------
-
-    function test_anchorIssuancePackage_revertsEmptyDocHashes() public {
-        bytes32[] memory hashes = new bytes32[](0);
-
-        vm.prank(issuer);
-        vm.expectRevert(LifecycleEventLog.EmptyDocHashes.selector);
-        lel.anchorIssuancePackage(projectId, hashes, "REF-001");
-    }
-
-    // -------------------------------------------------------------------------
-    // getEventCount — zero for unknown project
-    // -------------------------------------------------------------------------
-
-    function test_getEventCount_returnsZeroForUnknownProject() public view {
-        assertEq(lel.getEventCount(keccak256("unknown")), 0);
-    }
-
-    // -------------------------------------------------------------------------
-    // getIssuancePackage — non-existent
-    // -------------------------------------------------------------------------
-
-    function test_getIssuancePackage_returnsEmptyForNonExistent() public view {
-        (bytes32[] memory hashes, string memory ref, address actor, uint256 ts) =
-            lel.getIssuancePackage(keccak256("unknown"));
-
-        assertEq(hashes.length, 0);
-        assertEq(bytes(ref).length, 0);
-        assertEq(actor, address(0));
-        assertEq(ts, 0);
+    function test_getEventCount_returnsZeroForUnknownToken() public {
+        address unknown = makeAddr("unknown");
+        assertEq(lel.getEventCount(unknown), 0);
     }
 }

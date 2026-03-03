@@ -83,10 +83,7 @@ export function useAuth() {
     return (nuxtApp.$privy as Privy | null) ?? null;
   });
 
-  /**
-   * Callbacks triggered after successful authentication.
-   * Used by useUserRole to auto-fetch roles on login.
-   */
+  /** Callbacks triggered after successful authentication. */
   const onAuthSuccessCallbacks: Array<() => void | Promise<void>> = [];
   const onLogoutCallbacks: Array<() => void | Promise<void>> = [];
 
@@ -391,7 +388,7 @@ export function useAuth() {
     // Provider
     getEmbeddedProvider,
 
-    // Lifecycle hooks (used by useUserRole to auto-fetch roles)
+    // Lifecycle hooks
     onAuthSuccess: (callback: () => void | Promise<void>) => {
       onAuthSuccessCallbacks.push(callback);
     },

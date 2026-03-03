@@ -1,7 +1,12 @@
 # ADR-003 — On-Chain Roles Mirrored in Supabase RLS
 
 **Date**: 2026-02-28
-**Status**: Accepted
+**Status**: ~~Accepted~~ → **Superseded**
+
+> **Superseded**: The entire role registry (`RoleManager.sol`) and Supabase mirroring layer
+> have been removed. Permissions are now derived from `BondToken.owner()` on-chain.
+> There is no off-chain role table, no RLS policies, and no sync mechanism.
+> This ADR is kept for historical context only.
 
 ---
 
@@ -32,7 +37,7 @@ The sync mechanism:
 2. Envio triggers a webhook → a **Supabase Edge Function** updates the `user_roles` table
 3. Supabase **RLS policies** reference `user_roles` to gate all table-level access
 
-The `user_roles` table schema: `address`, `role`, `project_id`, `granted_at`, `synced_at`.
+The `user_roles` table schema: `address`, `role`, `granted_at`, `synced_at`.
 
 The on-chain contract remains the **source of truth**.
 Supabase is a **read-optimised replica** of role assignments.

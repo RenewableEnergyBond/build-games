@@ -8,8 +8,7 @@ This policy covers the Rebond monorepo, including:
   storage manipulation, upgrade risks
 - **Frontend** (`apps/web`) — XSS, authentication bypass, unauthorized transaction signing,
   wallet session leakage
-- **Infrastructure configuration** — exposed secrets, misconfigured storage access policies,
-  misconfigured Supabase RLS rules
+- **Infrastructure configuration** — exposed secrets, misconfigured storage access policies
 
 **Out of scope**: social engineering, issues in upstream dependencies not specific to this
 integration, UI styling inconsistencies.
@@ -55,7 +54,7 @@ Include in your report:
 
 The following are treated as **critical** regardless of exploitability assessment:
 
-- Any path allowing **unauthorised on-chain role escalation** (bypassing `RoleManager`)
+- Any path allowing **unauthorised on-chain actions** (bypassing `BondToken.owner()` checks)
 - Any path allowing **document hash substitution** without detection
 - **Exposure of private keys, wallet seeds, or API secrets** in code, logs, or environment output
 - **Unintended on-chain storage of personal or regulated data** (KYC documents, investor identity,

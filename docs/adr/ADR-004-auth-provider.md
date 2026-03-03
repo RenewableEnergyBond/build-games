@@ -8,7 +8,7 @@
 
 ## Context
 
-Rebond targets professional stakeholders (issuers, operators, institutional viewers) who may
+Rebond targets professional stakeholders (issuers, institutional viewers) who may
 have no prior crypto experience. The authentication layer must satisfy two constraints:
 
 1. **Embedded wallet creation** — email-only users must receive a wallet transparently so they

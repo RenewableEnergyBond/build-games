@@ -30,8 +30,6 @@ restrictions. Each bond token is deployed as a separate smart contract via the `
   before the factory deploys the contract
 
 **Token identifier**: each deployed `BondToken` has a unique contract address on C-Chain.
-The address is stored in Supabase alongside off-chain metadata (project description,
-documents, reporting data).
 
 **Lifecycle states**
 
@@ -73,20 +71,15 @@ Each event references: `eventType`, `tokenAddress`, `docHash` (optional), `detai
 
 ---
 
-## Roles
+## Permission Model
 
-| Role | Capabilities |
-|---|---|
-| **Admin** | Platform administration, grant/revoke roles |
-| **Issuer** | Deploy bond tokens, manage whitelist, mint, publish reporting |
-| **Viewer** | Public read-only access to token info and reporting data |
+| Actor | How identified | Capabilities |
+|---|---|---|
+| **Issuer** (bond owner) | `BondToken.owner() == walletAddress` | Deploy bond tokens, manage whitelist, mint, publish reporting, record lifecycle events |
+| **Public** | No authentication required | Read-only access to all on-chain data (token info, reports, timeline) |
 
-Role assignment is controlled on-chain (`AccessControl` via `RoleManager`) and mirrored
-in Supabase RLS for efficient, authenticated read access.
-
-> **Note on Viewer role**: bond token metadata and published reports are designed to be
-> **publicly accessible**. The Viewer role gates access to the Rebond web interface and
-> off-chain documents stored in Supabase/R2, not to on-chain data which is inherently public.
+There is no separate role registry. The deployer of a `BondToken` (via `BondFactory`) is its
+owner and has full control. All on-chain data is publicly readable.
 
 ---
 
@@ -97,7 +90,7 @@ in Supabase RLS for efficient, authenticated read access.
 2. Fills bond creation form: name, symbol, nominal value, coupon rate, frequency, dates, max supply
 3. **☑️ Accepts regulatory responsibility** (mandatory checkbox — contract deployment blocked without it)
 4. `BondFactory` deploys a new `BondToken` contract on Avalanche C-Chain
-5. Token address stored in Supabase; bond appears in issuer dashboard
+5. Token address appears in issuer dashboard (queried from on-chain registry)
 
 ### 2. Investor Whitelist Management
 1. Issuer adds investor Ethereum addresses to the whitelist via the web interface

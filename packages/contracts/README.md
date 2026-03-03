@@ -6,9 +6,7 @@ Solidity smart contracts for the Rebond platform, deployed on Avalanche C-Chain.
 
 | Contract | Description |
 |---|---|
-| `RoleManager.sol` | On-chain role registry (OpenZeppelin AccessControl) |
-| `DocumentAnchor.sol` | Document hash anchoring with metadata URI |
-| `LifecycleEventLog.sol` | Typed lifecycle event recording |
+| `LifecycleEventLog.sol` | Typed lifecycle event recording (auth via BondToken.owner()) |
 
 > See [docs/architecture.md](../../docs/architecture.md) for the full contract design.
 

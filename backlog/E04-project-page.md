@@ -16,7 +16,6 @@ on Avalanche C-Chain via the BondFactory.
 - [ ] Bond metadata fields: nominal value (€), coupon rate (%), coupon frequency, issuance date, maturity date
 - [ ] Network selection: Avalanche C-Chain (Fuji for MVP)
 - [ ] Client-side validation before submission
-- [ ] Draft saved in Supabase (not yet deployed)
 
 ---
 
@@ -41,7 +40,7 @@ on Avalanche C-Chain via the BondFactory.
 **Acceptance criteria**
 - [ ] Transaction sent via `viem` `writeContract` to `BondFactory.deployBond()`
 - [ ] UI shows tx status: pending → confirming → deployed
-- [ ] On confirmation, token address stored in Supabase
+- [ ] On confirmation, token address available from BondFactory registry (on-chain)
 - [ ] `TOKEN_DEPLOYED` lifecycle event recorded automatically
 - [ ] Bond appears in the issuer's dashboard
 
@@ -54,7 +53,7 @@ on Avalanche C-Chain via the BondFactory.
 
 **Acceptance criteria**
 - [ ] Card grid with bond name, symbol, supply, stage, last activity
-- [ ] Data sourced from BondFactory registry + Supabase metadata
+- [ ] Data sourced from BondFactory registry (on-chain)
 - [ ] Link to individual bond management page
 - [ ] Only shows bonds where connected wallet is the owner
 

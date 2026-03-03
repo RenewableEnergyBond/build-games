@@ -6,9 +6,6 @@
  *   UHeader  — brand + navigation + auth (LoginButton / UserMenu)
  *   UMain    — routed page content
  *   UFooter  — brand recap, compliance disclaimer, useful links
- *
- * Navigation items are intentionally declared here so that role-based
- * guards (E03-04) can filter them in a single place.
  */
 
 useHead({
@@ -19,7 +16,7 @@ useHead({
 
 const title = "Rebond — Renewable Bond Financing";
 const description =
-  "Compliance-first transparency and auditability layer for renewable energy bond financing on Avalanche.";
+  "Bond tokenisation and reporting platform for renewable energy financing on Avalanche.";
 
 useSeoMeta({
   title,
@@ -33,15 +30,7 @@ useSeoMeta({
  * The composable is reactive: `isAuthenticated` drives conditional rendering
  * of LoginButton vs UserMenu in the header.
  */
-const { isAuthenticated, checkSession, onAuthSuccess, onLogout } = useAuth();
-
-/**
- * Role mirroring — auto-fetch user roles from Supabase on login (E03-02).
- * Roles are cleared on logout to prevent stale data.
- */
-const { fetchRoles, clearRoles } = useUserRole();
-onAuthSuccess(fetchRoles);
-onLogout(clearRoles);
+const { isAuthenticated, checkSession } = useAuth();
 
 onMounted(async () => {
   await checkSession();
@@ -49,23 +38,11 @@ onMounted(async () => {
 
 /**
  * Main navigation items.
- * Admin link is conditionally shown based on permission (E03-07).
  */
-const { canAccessAdmin } = usePermissions();
-
-const navigationItems = computed(() => {
-  const items = [
-    { label: "Dashboard", to: "/", icon: "i-lucide-layout-dashboard" },
-    { label: "Projects", to: "/projects", icon: "i-lucide-folder-kanban" },
-    { label: "Documents", to: "/documents", icon: "i-lucide-file-check" },
-  ];
-
-  if (canAccessAdmin.value) {
-    items.push({ label: "Roles", to: "/admin/roles", icon: "i-lucide-shield-check" });
-  }
-
-  return items;
-});
+const navigationItems = [
+  { label: "Dashboard", to: "/", icon: "i-lucide-layout-dashboard" },
+  { label: "My Bonds", to: "/bonds", icon: "i-lucide-landmark" },
+];
 </script>
 
 <template>
@@ -123,11 +100,11 @@ const navigationItems = computed(() => {
           </NuxtLink>
           <span class="text-neutral-300 dark:text-neutral-700">·</span>
           <!--
-            Compliance disclaimer — required per deliverables.md:
-            "the role of the blockchain layer (auditability only) must be visible"
+            Compliance disclaimer — Rebond is a technical tool,
+            regulatory responsibility lies with the issuer.
           -->
           <span>
-            Blockchain layer provides auditability only — does not replace regulated intermediaries.
+            Technical platform only — issuer bears full regulatory responsibility.
           </span>
         </div>
       </template>

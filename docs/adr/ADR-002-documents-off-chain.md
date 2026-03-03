@@ -28,7 +28,7 @@ The document lifecycle is:
 1. File stored privately in **Cloudflare R2** (access-controlled via signed URLs)
 2. `keccak256` hash computed **client-side in the browser** using `viem/keccak256` on the file's
    `ArrayBuffer` — the raw file never transits through a backend for hashing purposes
-3. Hash + metadata URI anchored on-chain via `DocumentAnchor.sol`
+3. Hash + metadata URI anchored on-chain via `ReportingAnchor.sol`
 4. Metadata (name, type, project reference, anchor date) pinned to **IPFS via Pinata** —
    content-addressed and persistent; the CID is stored as `metadataURI` in the on-chain anchor
 

@@ -2,8 +2,6 @@
 pragma solidity ^0.8.28;
 
 import { Script, console } from "forge-std/Script.sol";
-import { RoleManager } from "../src/RoleManager.sol";
-import { DocumentAnchor } from "../src/DocumentAnchor.sol";
 import { LifecycleEventLog } from "../src/LifecycleEventLog.sol";
 
 /// @notice Deployment script for Avalanche C-Chain (Fuji / Mainnet).
@@ -13,30 +11,21 @@ import { LifecycleEventLog } from "../src/LifecycleEventLog.sol";
 ///     --broadcast \
 ///     --verify
 ///
-/// Deploys all three core contracts in dependency order:
-///   1. RoleManager (admin = deployer)
-///   2. DocumentAnchor (references RoleManager)
-///   3. LifecycleEventLog (references RoleManager + DocumentAnchor)
+/// Deploys platform contracts:
+///   1. LifecycleEventLog (permissionless — auth via BondToken.owner())
+///
+/// BondToken instances are deployed per-issuance via BondFactory (not in this script).
+/// BondFactory and ReportingAnchor will be added when implemented.
 ///
 /// After deployment, log addresses for `packages/shared/deployments/addresses.json`.
 contract Deploy is Script {
     function run() external {
         uint256 deployerKey = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        address deployer = vm.addr(deployerKey);
 
         vm.startBroadcast(deployerKey);
 
-        // 1. RoleManager — deployer gets DEFAULT_ADMIN_ROLE
-        RoleManager roleManager = new RoleManager(deployer);
-        console.log("RoleManager deployed at:", address(roleManager));
-
-        // 2. DocumentAnchor
-        DocumentAnchor documentAnchor = new DocumentAnchor(address(roleManager));
-        console.log("DocumentAnchor deployed at:", address(documentAnchor));
-
-        // 3. LifecycleEventLog
-        LifecycleEventLog lifecycleEventLog =
-            new LifecycleEventLog(address(roleManager), address(documentAnchor));
+        // 1. LifecycleEventLog — no constructor args, auth is per-token ownership
+        LifecycleEventLog lifecycleEventLog = new LifecycleEventLog();
         console.log("LifecycleEventLog deployed at:", address(lifecycleEventLog));
 
         vm.stopBroadcast();

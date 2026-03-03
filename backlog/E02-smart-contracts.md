@@ -9,16 +9,10 @@ reporting anchoring, and lifecycle tracking.
 
 ## User Stories
 
-### E02-01 · RoleManager contract
-**As an** Admin
-**I want** an on-chain role registry using AccessControl
-**So that** only authorised issuers can deploy bond tokens.
+### ~~E02-01 · RoleManager contract~~ — REMOVED
 
-**Acceptance criteria**
-- [x] Roles: `ISSUER_ROLE`, `VIEWER_ROLE`
-- [x] Role grant/revoke emits auditable events
-- [x] Default admin role assigned to deployer
-- [x] 100% test coverage on role transitions
+> Removed: permissions are now derived from `BondToken.owner()` on-chain.
+> No separate role registry needed.
 
 ---
 
@@ -46,7 +40,7 @@ reporting anchoring, and lifecycle tracking.
 **So that** bond deployment is standardised and registered on-chain.
 
 **Acceptance criteria**
-- [ ] `deployBond(...)` restricted to `ISSUER_ROLE` (via RoleManager)
+- [ ] `deployBond(...)` open to any authenticated wallet (issuer = deployer = BondToken.owner())
 - [ ] Requires `issuerEngagement == true` parameter — reverts without it
 - [ ] Stores a registry of all deployed bond token addresses
 - [ ] `getBondCount()` / `getBondAtIndex(uint256)` for enumeration
@@ -91,6 +85,6 @@ reporting anchoring, and lifecycle tracking.
 **So that** deployments are predictable and contracts are verified on Snowtrace.
 
 **Acceptance criteria**
-- [ ] `forge script` deploys platform contracts (RoleManager, BondFactory, ReportingAnchor, LifecycleEventLog)
+- [ ] `forge script` deploys platform contracts (BondFactory, ReportingAnchor, LifecycleEventLog)
 - [ ] Constructor args and deployed addresses logged to `packages/shared/deployments/`
 - [ ] Contracts verified on Snowtrace after deploy

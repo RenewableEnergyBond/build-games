@@ -9,7 +9,6 @@
 | UI | Nuxt UI v4 (Tailwind CSS v4, Reka UI) |
 | Web3 | viem v2 (direct — no wagmi wrapper) |
 | Auth | Privy (`@privy-io/js-sdk-core`) — see [ADR-004](adr/ADR-004-auth-provider.md) |
-| Off-chain DB | Supabase (Postgres + RLS + Storage) |
 | File storage | Cloudflare R2 (private, documents never on-chain) |
 | IPFS metadata | Pinata |
 | Indexing | Envio (on-chain event indexer) |
@@ -37,21 +36,15 @@ packages/
 Platform-level contracts are implemented in `packages/contracts/src/` with full test
 coverage in `packages/contracts/test/`. Deploy script: `packages/contracts/script/Deploy.s.sol`.
 
-#### `RoleManager.sol`
-- Extends OpenZeppelin `AccessControl`
-- Roles: `ISSUER_ROLE`, `VIEWER_ROLE` (stored as `keccak256` hashes)
-- Deployer receives `DEFAULT_ADMIN_ROLE` — can grant/revoke all other roles
-- Every role grant/revoke emits auditable `RoleGranted` / `RoleRevoked` events (from OZ)
-
-#### `BondFactory.sol` *(new)*
-- Deploys new `BondToken` instances on behalf of authorised issuers
-- Enforces that the caller holds `ISSUER_ROLE` (via `RoleManager`)
+#### `BondFactory.sol`
+- Deploys new `BondToken` instances on behalf of issuers
+- Open access — any authenticated wallet can deploy a bond (issuer identity = `BondToken.owner()`)
 - Requires `issuerEngagement == true` — the issuer must explicitly accept regulatory
   responsibility before deployment proceeds
 - Stores a registry of all deployed bond token addresses
 - Emits `BondTokenDeployed(address indexed tokenAddress, address indexed issuer, string name, string symbol, uint256 timestamp)`
 
-#### `ReportingAnchor.sol` *(adapted from DocumentAnchor)*
+#### `ReportingAnchor.sol`
 - Stores `keccak256` hash + metadata URI per `(tokenAddress, docHash)` pair
 - `anchorReport(address tokenAddress, bytes32 docHash, string metadataURI)` — restricted to token owner (issuer)
 - Duplicate `(tokenAddress, docHash)` is rejected (`DuplicateAnchor` error)
@@ -59,8 +52,8 @@ coverage in `packages/contracts/test/`. Deploy script: `packages/contracts/scrip
 - **Publicly readable** — any address can call `getAnchor` and verify report integrity
 - Emits `ReportAnchored(address indexed tokenAddress, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
 
-#### `LifecycleEventLog.sol` *(adapted)*
-- Records typed lifecycle events via `recordEvent(address tokenAddress, EventType, bytes32 docHash, string details)` — restricted to token owner (issuer)
+#### `LifecycleEventLog.sol`
+- Records typed lifecycle events via `recordEvent(address tokenAddress, EventType, bytes32 docHash, string details)` — restricted to token owner (`BondToken.owner()`)
 - `EventType` enum: `TOKEN_DEPLOYED`, `REPORT_PUBLISHED`, `COUPON_SCHEDULED`, `PAYMENT_CONFIRMED`, `MATURITY_REACHED`
 - `getEventCount(address tokenAddress)` / `getEvent(address tokenAddress, uint256 index)` for reads
 - **Publicly readable** — event timeline is accessible to any address
@@ -82,20 +75,17 @@ coverage in `packages/contracts/test/`. Deploy script: `packages/contracts/scrip
 ### Contract Dependency Graph
 
 ```
-RoleManager (standalone — platform-level access control)
-  └─ referenced by BondFactory (issuer role check)
-
 BondFactory (deploys BondToken instances)
-  └─ creates BondToken (per bond)
+  └─ creates BondToken (per bond, owner = deployer)
 
 ReportingAnchor (standalone — report integrity)
-  └─ keyed by token address (not projectId)
+  └─ keyed by token address, auth via BondToken.owner()
 
 LifecycleEventLog (standalone — event timeline)
-  └─ keyed by token address (not projectId)
+  └─ keyed by token address, auth via BondToken.owner()
 ```
 
-Deploy order: RoleManager → BondFactory, ReportingAnchor, LifecycleEventLog.
+Deploy order: BondFactory, ReportingAnchor, LifecycleEventLog (no interdependencies).
 `BondToken` instances are deployed dynamically by `BondFactory`.
 
 ---
@@ -110,55 +100,21 @@ call Privy or viem directly.
 
 ```
 plugins/privy.client.ts        → initialises Privy SDK ($privy)
-plugins/supabase.client.ts     → initialises Supabase client ($supabase)
 composables/useAuth.ts         → reactive auth state, email OTP + wallet SIWE
 ```
 
 - `useAuth()` exposes `isAuthenticated`, `walletAddress`, `user`, login/logout actions
-- `onAuthSuccess()` / `onLogout()` hooks allow other composables to react to auth events
 - Session is restored on mount via `checkSession()`
 
-### Role & Permission Layer
+### Blockchain Layer
 
 ```
-composables/useUserRole.ts     → fetch current user's roles from Supabase
-composables/useAllRoles.ts     → fetch all role assignments (admin page)
-composables/usePermissions.ts  → semantic permission checks derived from roles
-composables/useRoleManager.ts  → on-chain grantRole / revokeRole via viem
 composables/useViemClients.ts  → publicClient (read) + walletClient (write)
 ```
 
-- `usePermissions()` maps raw role booleans to domain actions (`canGrantRoles`,
-  `canAnchorDocuments`, `canViewProjects`, etc.) — UI components reference permissions,
-  not roles, for clean decoupling
-- `useRoleManager()` provides reactive transaction state (pending → confirming → confirmed)
-  with `txHash`, `txError` for UI feedback
-
-### UI Guards
-
-```
-middleware/auth.ts             → named route middleware (redirect if not authenticated / wrong role)
-components/RequireRole.vue     → conditional rendering wrapper by permission key
-```
-
-- Pages opt in with `definePageMeta({ middleware: "auth", auth: { requiredRole: "canAccessAdmin" } })`
-- `<RequireRole permission="canAnchorDocuments">` hides content without a wrapper div
-- Guards are client-side only — server-side protection is via Supabase RLS + contract access control
-
-### Permission Matrix
-
-| Permission              | Admin | Issuer | Viewer |
-|-------------------------|:-----:|:------:|:------:|
-| canGrantRoles           |   ✓   |        |        |
-| canRevokeRoles          |   ✓   |        |        |
-| canAccessAdmin          |   ✓   |        |        |
-| canDeployBond           |   ✓   |   ✓    |        |
-| canManageWhitelist      |   ✓   |   ✓    |        |
-| canMintTokens           |   ✓   |   ✓    |        |
-| canPublishReports       |   ✓   |   ✓    |        |
-| canLogLifecycleEvents   |   ✓   |   ✓    |        |
-| canViewBonds            |   ✓   |   ✓    |   ✓    |
-| canViewReports          |   ✓   |   ✓    |   ✓    |
+- Public client for on-chain reads (token metadata, event timeline, report anchors)
+- Wallet client for authenticated writes (deploy, whitelist, mint, anchor, record events)
+- **Permission model**: all write operations are gated by `BondToken.owner() == msg.sender` on-chain — no off-chain role registry
 
 ---
 
@@ -168,8 +124,6 @@ components/RequireRole.vue     → conditional rendering wrapper by permission k
 User (browser)
   │
   ├─ Auth ──────────────────→ Privy (email OTP + embedded wallet)
-  │
-  ├─ Bond metadata / reports → Supabase (RLS enforced per role)
   │
   ├─ Report upload ─────────→ Cloudflare R2 (private)
   │     └─ hash computed client-side (keccak256)
@@ -198,8 +152,7 @@ User (browser)
 | Report anchors (hash + metadata URI) | **Public** | On-chain (ReportingAnchor) |
 | Lifecycle event timeline | **Public** | On-chain (LifecycleEventLog) |
 | Report documents (PDF files) | **Authenticated** | Cloudflare R2 (signed URL) |
-| Off-chain project metadata | **Authenticated** | Supabase (RLS) |
-| Issuer actions (deploy, mint, whitelist) | **Issuer only** | On-chain (owner checks) |
+| Issuer actions (deploy, mint, whitelist) | **Issuer only** | On-chain (BondToken.owner() checks) |
 
 ---
 
@@ -217,28 +170,6 @@ role change history).
 | `BondToken` | `Transfer`, `AddressWhitelisted`, `AddressRemovedFromWhitelist` | Investor list, token activity feed |
 | `ReportingAnchor` | `ReportAnchored` | Report list, public verification |
 | `LifecycleEventLog` | `EventRecorded` | Lifecycle timeline |
-| `RoleManager` | `RoleGranted`, `RoleRevoked` | Role sync webhook → Supabase |
-
-### Role Sync Flow
-
-On-chain role changes propagate to Supabase automatically:
-
-```
-RoleManager.sol
-  └─ emits RoleGranted / RoleRevoked
-          │
-     Envio Indexer
-          │
-     Webhook → Supabase Edge Function
-          │
-     user_roles table updated
-          │
-     RLS policies take effect immediately
-```
-
-The on-chain contract is the **source of truth**; Supabase is a read-optimised replica.
-A short consistency window (typically seconds) is acceptable.
-See [ADR-003](adr/ADR-003-role-mirroring.md) for the full rationale.
 
 ### GraphQL API
 
@@ -259,9 +190,9 @@ Both queries use cursor-based pagination to support bonds with large event histo
   See [ADR-002](adr/ADR-002-documents-off-chain.md).
 - **Client-side hashing** — `keccak256` is computed in the browser via `viem` on the file's
   `ArrayBuffer`; the raw file never transits through a backend for hashing purposes.
-- **Role mirroring** — on-chain roles (`AccessControl`) are mirrored in Supabase RLS for
-  efficient read-only queries without RPC calls. Sync is driven by Envio indexer events →
-  Supabase Edge Function. See [ADR-003](adr/ADR-003-role-mirroring.md).
+- **Ownership-based permissions** — all write operations are gated by `BondToken.owner() == msg.sender`
+  on-chain. No separate role registry. Any authenticated wallet can deploy a bond; the deployer
+  becomes the owner and controls whitelist, minting, reporting, and lifecycle events.
 - **Issuer responsibility model** — Rebond is a technical tool; the issuer explicitly accepts
   regulatory responsibility before deploying any bond token. The engagement is recorded
   immutably in the `BondToken` constructor (`issuerHasAcceptedTerms = true`).
@@ -271,9 +202,5 @@ Both queries use cursor-based pagination to support bonds with large event histo
 - **Privy for institutional UX** — stakeholders can authenticate via email (embedded wallet)
   without prior crypto experience; no blockchain knowledge required.
   See [ADR-004](adr/ADR-004-auth-provider.md).
-- **Semantic permissions layer** — UI components check `usePermissions()` (domain actions)
-  rather than raw role hashes, making the permission model a single-file concern
-  (`composables/usePermissions.ts`). Guards operate at three levels: navigation filtering,
-  route middleware, and `<RequireRole>` component wrappers.
 - **Factory pattern for bond deployment** — `BondFactory` creates `BondToken` instances,
   ensuring consistent configuration and providing a registry of all deployed bonds.

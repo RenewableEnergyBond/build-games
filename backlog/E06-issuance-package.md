@@ -16,7 +16,7 @@ for integrity verification, and make them publicly accessible.
 - [ ] File uploaded to Cloudflare R2 via signed upload URL
 - [ ] `keccak256` hash computed client-side via `viem` on the file's `ArrayBuffer`
 - [ ] Hash displayed to the issuer before on-chain submission
-- [ ] File metadata (name, type, size, reporting period) saved in Supabase
+- [ ] File metadata (name, type, size, reporting period) stored alongside the file in R2
 
 ---
 
@@ -30,7 +30,7 @@ for integrity verification, and make them publicly accessible.
 - [ ] Metadata URI points to Pinata IPFS CID (name, type, token reference, period)
 - [ ] UI shows tx status: pending → confirmed → anchored
 - [ ] `REPORT_PUBLISHED` lifecycle event recorded automatically
-- [ ] On confirmation, Supabase record updated with anchor tx hash and timestamp
+- [ ] On confirmation, anchor tx hash and timestamp displayed in the report list
 
 ---
 

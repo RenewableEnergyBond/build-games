@@ -8,7 +8,7 @@
  */
 
 export type NetworkName = "fuji" | "mainnet";
-export type ContractName = "RoleManager" | "DocumentAnchor" | "LifecycleEventLog";
+export type ContractName = "BondFactory" | "ReportingAnchor" | "LifecycleEventLog";
 
 /**
  * Registry of deployed contract addresses.
@@ -16,13 +16,13 @@ export type ContractName = "RoleManager" | "DocumentAnchor" | "LifecycleEventLog
  */
 export const DEPLOYED_ADDRESSES: Record<NetworkName, Record<ContractName, string>> = {
   fuji: {
-    RoleManager: "",
-    DocumentAnchor: "",
+    BondFactory: "",
+    ReportingAnchor: "",
     LifecycleEventLog: "",
   },
   mainnet: {
-    RoleManager: "",
-    DocumentAnchor: "",
+    BondFactory: "",
+    ReportingAnchor: "",
     LifecycleEventLog: "",
   },
 };

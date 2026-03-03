@@ -13,7 +13,7 @@ mint bond tokens to whitelisted addresses.
 
 **Acceptance criteria**
 - [ ] Input field for Ethereum address with validation (checksummed)
-- [ ] Optional: label / name for the address (stored in Supabase, not on-chain)
+- [ ] Optional: label / name for the address (stored locally or via indexer, not on-chain)
 - [ ] Transaction: `BondToken.whitelistAddress(address)` via viem
 - [ ] UI shows tx status: pending → confirmed
 - [ ] `AddressWhitelisted` event emitted and visible in the investor list

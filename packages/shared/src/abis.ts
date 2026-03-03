@@ -4,41 +4,30 @@
  * Use with viem's `parseAbi()` to get a typed ABI:
  * ```ts
  * import { parseAbi } from "viem";
- * import { ROLE_MANAGER_ABI } from "@rebond/shared";
- * const abi = parseAbi(ROLE_MANAGER_ABI);
+ * import { LIFECYCLE_EVENT_LOG_ABI } from "@rebond/shared";
+ * const abi = parseAbi(LIFECYCLE_EVENT_LOG_ABI);
  * ```
  *
- * @see packages/contracts/src/RoleManager.sol
+ * @see packages/contracts/src/LifecycleEventLog.sol
  * @see https://viem.sh/docs/abi/parseAbi
  */
 
 /**
- * RoleManager ABI — OpenZeppelin AccessControl + custom role constants.
+ * LifecycleEventLog ABI — on-chain audit trail for bond token milestones.
  *
- * Includes all read/write functions and events needed for:
- *   - Querying roles (hasRole, getRoleAdmin)
- *   - Granting/revoking roles (grantRole, revokeRole)
- *   - Listening to role change events (RoleGranted, RoleRevoked)
+ * Access control: only the owner of the referenced BondToken contract may record events.
  */
-export const ROLE_MANAGER_ABI = [
-  // ── Constants ─────────────────────────────────────────────────────────
-  "function DEFAULT_ADMIN_ROLE() view returns (bytes32)",
-  "function ISSUER_ROLE() view returns (bytes32)",
-  "function OPERATOR_ROLE() view returns (bytes32)",
-  "function VIEWER_ROLE() view returns (bytes32)",
+export const LIFECYCLE_EVENT_LOG_ABI = [
+  // ── Write ─────────────────────────────────────────────────────────────
+  "function recordEvent(address tokenAddress, uint8 eventType, bytes32 docHash, string details)",
 
   // ── Read ──────────────────────────────────────────────────────────────
-  "function hasRole(bytes32 role, address account) view returns (bool)",
-  "function getRoleAdmin(bytes32 role) view returns (bytes32)",
-  "function supportsInterface(bytes4 interfaceId) view returns (bool)",
-
-  // ── Write ─────────────────────────────────────────────────────────────
-  "function grantRole(bytes32 role, address account)",
-  "function revokeRole(bytes32 role, address account)",
-  "function renounceRole(bytes32 role, address callerConfirmation)",
+  "function getEventCount(address tokenAddress) view returns (uint256)",
+  "function getEvent(address tokenAddress, uint256 index) view returns (uint8 eventType, bytes32 docHash, string details, address actor, uint256 timestamp)",
 
   // ── Events ────────────────────────────────────────────────────────────
-  "event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender)",
-  "event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender)",
-  "event RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole)",
+  "event EventRecorded(address indexed tokenAddress, uint8 eventType, bytes32 docHash, address actor, uint256 timestamp)",
+
+  // ── Errors ────────────────────────────────────────────────────────────
+  "error Unauthorized()",
 ] as const;

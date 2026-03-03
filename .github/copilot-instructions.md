@@ -21,10 +21,11 @@ Always consult these before generating code. They are the source of truth for te
 - `packages/shared` — shared ABIs, types, constants
 
 ## Smart Contract Architecture
-- **Platform contracts** (deployed once): `RoleManager`, `BondFactory`, `ReportingAnchor`, `LifecycleEventLog`
+- **Platform contracts** (deployed once): `BondFactory`, `ReportingAnchor`, `LifecycleEventLog`
 - **Per-bond contracts** (deployed per issuance): `BondToken` (ERC-20 + whitelist + pausable + bond metadata)
 - `BondFactory` deploys `BondToken` instances and requires issuer engagement acceptance
-- `ReportingAnchor` and `LifecycleEventLog` are keyed by **token address** (not projectId)
+- `ReportingAnchor` and `LifecycleEventLog` are keyed by **token address**
+- **Permission model**: `BondToken.owner() == msg.sender` — no separate role registry
 
 ## Code Quality
 - All code and comments in **English**
@@ -46,7 +47,7 @@ Scope by package when relevant: `feat(contracts):`, `fix(web):`, `chore(shared):
 
 ## Security & Compliance Guardrails
 - **Report documents are never stored on-chain** — only their `keccak256` hash
-- **Role checks must exist at both layers** — on-chain (contracts) and off-chain (database)
+- **Write operations are gated on-chain** — `BondToken.owner()` check for all issuer actions
 - **Never log or expose** private keys, seeds, or API secrets in code or terminal output
 - **Issuer engagement is mandatory** — no contract deployment without explicit acceptance
 - **Public data by design** — token metadata and report anchors are publicly readable on-chain

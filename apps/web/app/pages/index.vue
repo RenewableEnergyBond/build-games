@@ -1,10 +1,10 @@
 <!--
-  Landing page — Institutional Fintech direction.
+  Landing page — Bond Tokenisation Platform.
 
   Structure:
-    1. Hero: clear value proposition, compliance framing, CTA
-    2. Trust bar: key stats / proof points (on-chain anchors, roles, network)
-    3. Features: three pillars (anchoring, roles, audit trail)
+    1. Hero: clear value proposition, issuer-centric, CTA
+    2. Trust bar: key stats / proof points
+    3. Features: three pillars (tokenisation, whitelist, reporting)
 
   Design notes:
     - Space Grotesk for all headings (modern yet credible)
@@ -15,8 +15,8 @@
   <div>
     <!-- ── Hero ────────────────────────────────────────────────────────── -->
     <UPageHero
-      title="Transparent bond financing, anchored on-chain"
-      description="Rebond gives institutional stakeholders a tamper-evident audit trail for renewable energy bonds — built on Avalanche, designed for compliance."
+      title="Bond tokenisation & reporting, anchored on Avalanche"
+      description="Rebond lets issuers deploy ERC-20 security tokens, manage an investor whitelist, and publish verifiable structured reporting — with on-chain integrity anchoring."
       :links="[
         {
           label: 'View documentation',
@@ -48,10 +48,10 @@
         </div>
         <div>
           <p class="text-2xl font-bold text-primary-700 dark:text-primary-400">
-            3 contracts
+            ERC-20 Security Tokens
           </p>
           <p class="text-sm text-muted mt-1">
-            Role · Document · Lifecycle
+            Whitelist · Pausable · Bond metadata
           </p>
         </div>
         <div>
@@ -68,26 +68,26 @@
     <!-- ── Features ────────────────────────────────────────────────────── -->
     <UPageSection
       id="features"
-      title="Auditability for institutional stakeholders"
-      description="A compliance-first transparency layer — no regulated process is replaced, every proof is on-chain."
+      title="A complete issuer toolkit for tokenised bonds"
+      description="Deploy, manage, and report — all from a single guided interface."
       :features="[
         {
-          icon: 'i-lucide-file-check',
-          title: 'Document Anchoring',
+          icon: 'i-lucide-coins',
+          title: 'Bond Tokenisation',
           description:
-            'Anchor document hashes on-chain for tamper-evident integrity verification. Sensitive files never touch the blockchain.',
+            'Deploy ERC-20 security tokens via a guided form with bond metadata, issuer engagement, and on-chain deployment.',
         },
         {
           icon: 'i-lucide-shield-check',
-          title: 'Role-Based Access',
+          title: 'Investor Whitelist',
           description:
-            'On-chain role management mirrored to Supabase RLS. Issuers, operators, and viewers each see exactly what they should.',
+            'Manage who can hold your tokens. Add or remove addresses from the on-chain whitelist before minting.',
         },
         {
-          icon: 'i-lucide-clock',
-          title: 'Lifecycle Audit Trail',
+          icon: 'i-lucide-file-check',
+          title: 'Verified Reporting',
           description:
-            'Every milestone — issuance, reports, coupons, maturity — is recorded on-chain with a permanent, verifiable timestamp.',
+            'Publish reports with on-chain hash anchoring. Anyone can verify document integrity without trusting an intermediary.',
         },
       ]"
     />
@@ -101,9 +101,9 @@
         size="sm"
       />
       <p class="mt-3 text-sm text-muted leading-relaxed">
-        Rebond provides an auditability layer only.
-        Primary issuance, KYC/KYB, and the legal investor registry remain with the
-        licensed MiFID intermediary. The on-chain layer does not replace regulated processes.
+        Rebond is a technical tool — the issuer bears full regulatory responsibility
+        and explicitly accepts this obligation before deploying any token contract.
+        Rebond does not handle distribution, secondary trading, settlement, or custody.
       </p>
     </section>
   </div>
