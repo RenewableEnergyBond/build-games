@@ -106,11 +106,11 @@ and the Fireblocks acquisition impact is clearer.
   lifecycle events) could drive signature costs. Monitor usage and evaluate pricing tier
   before production launch.
 
-### Impact on E03
-- E03-01 (Authentication flow): implement as a Nuxt plugin (`plugins/privy.client.ts`)
+### Impact on Authentication
+- Implement as a Nuxt plugin (`plugins/privy.client.ts`)
   exposing a `useAuth()` composable with `login()`, `logout()`, `user`, `walletAddress`,
   and `getProvider()` methods.
-- E03-03 (Role admin UI): on-chain transactions will be signed via the Privy-provided
+- On-chain transactions are signed via the Privy-provided
   EIP-1193 provider, passed to viem's `createWalletClient`.
 
 ### Re-evaluation Trigger

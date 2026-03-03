@@ -159,8 +159,7 @@ User (browser)
 ## Indexing Layer (Envio)
 
 Envio indexes on-chain events and exposes them via a GraphQL API, decoupling the frontend
-from direct RPC calls for all read-heavy operations (event timeline, document anchor history,
-role change history).
+from direct RPC calls for all read-heavy operations (event timeline, report anchors, bond registry).
 
 ### Indexed Events
 

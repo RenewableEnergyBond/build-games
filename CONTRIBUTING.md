@@ -27,7 +27,7 @@ cp .env.example .env   # fill in required values before running any script
 | `fix/<scope>/<description>` | Bug fixes |
 | `chore/<scope>/<description>` | Tooling, dependencies, CI, docs |
 
-**Examples**: `feat/contracts/document-anchor`, `fix/web/verify-hash-display`, `chore/ci/add-lint-job`
+**Examples**: `feat/contracts/bond-token`, `fix/web/verify-hash-display`, `chore/ci/add-lint-job`
 
 Pull requests must target `main`. **Squash-merge** is the default strategy — keep history clean.
 

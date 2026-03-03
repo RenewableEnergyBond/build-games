@@ -9,14 +9,7 @@ reporting anchoring, and lifecycle tracking.
 
 ## User Stories
 
-### ~~E02-01 · RoleManager contract~~ — REMOVED
-
-> Removed: permissions are now derived from `BondToken.owner()` on-chain.
-> No separate role registry needed.
-
----
-
-### E02-02 · BondToken contract
+### E02-01 · BondToken contract
 **As an** Issuer
 **I want** an ERC-20 security token with transfer restrictions and bond metadata
 **So that** I can represent a bond instrument on-chain with investor control.
@@ -34,7 +27,7 @@ reporting anchoring, and lifecycle tracking.
 
 ---
 
-### E02-03 · BondFactory contract
+### E02-02 · BondFactory contract
 **As an** Issuer
 **I want** a factory that deploys BondToken instances
 **So that** bond deployment is standardised and registered on-chain.
@@ -50,7 +43,7 @@ reporting anchoring, and lifecycle tracking.
 
 ---
 
-### E02-04 · ReportingAnchor contract
+### E02-03 · ReportingAnchor contract
 **As an** Issuer
 **I want** to anchor report document hashes on-chain linked to a bond token
 **So that** published reporting has tamper-evident integrity.
@@ -65,7 +58,7 @@ reporting anchoring, and lifecycle tracking.
 
 ---
 
-### E02-05 · LifecycleEventLog contract (adapted)
+### E02-04 · LifecycleEventLog contract
 **As an** Issuer
 **I want** to record typed lifecycle events for a bond token
 **So that** the full bond timeline is auditable.
@@ -79,7 +72,7 @@ reporting anchoring, and lifecycle tracking.
 
 ---
 
-### E02-06 · Deploy scripts & verification
+### E02-05 · Deploy scripts & verification
 **As a** developer
 **I want** reproducible deploy scripts for Fuji and Mainnet
 **So that** deployments are predictable and contracts are verified on Snowtrace.
