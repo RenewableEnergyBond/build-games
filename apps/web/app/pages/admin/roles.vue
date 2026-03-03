@@ -24,10 +24,11 @@ import type { Address, Hex } from "viem";
 
 definePageMeta({
   layout: false,
+  middleware: "auth",
 });
 
-const { isAuthenticated, walletAddress } = useAuth();
-const { isAdmin } = useUserRole();
+const { walletAddress } = useAuth();
+const { canGrantRoles, canRevokeRoles } = usePermissions();
 const { allRoles, isLoading, fetchError, fetchAllRoles } = useAllRoles();
 const {
   revokeRole,
@@ -92,20 +93,9 @@ async function handleGranted(): Promise<void> {
         </p>
       </div>
 
-      <!-- Not authenticated -->
-      <UAlert
-        v-if="!isAuthenticated"
-        color="warning"
-        variant="subtle"
-        icon="i-lucide-log-in"
-        title="Authentication required"
-        description="Please connect your wallet to access role administration."
-        class="mb-6"
-      />
-
       <!-- Contract not configured -->
       <UAlert
-        v-else-if="!isContractConfigured"
+        v-if="!isContractConfigured"
         color="warning"
         variant="subtle"
         icon="i-lucide-alert-triangle"
@@ -116,9 +106,9 @@ async function handleGranted(): Promise<void> {
 
       <!-- Authenticated content -->
       <template v-else>
-        <!-- Admin notice -->
+        <!-- Non-admin notice -->
         <UAlert
-          v-if="!isAdmin"
+          v-if="!canGrantRoles"
           color="info"
           variant="subtle"
           icon="i-lucide-info"
@@ -160,16 +150,16 @@ async function handleGranted(): Promise<void> {
         <!-- Two-column layout: form + table -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Grant form — only for admins -->
-          <div v-if="isAdmin" class="lg:col-span-1">
+          <div v-if="canGrantRoles" class="lg:col-span-1">
             <AdminRoleGrantForm @granted="handleGranted" />
           </div>
 
           <!-- Role table -->
-          <div :class="isAdmin ? 'lg:col-span-2' : 'lg:col-span-3'">
+          <div :class="canGrantRoles ? 'lg:col-span-2' : 'lg:col-span-3'">
             <AdminRoleTable
               :roles="allRoles"
               :is-loading="isLoading"
-              :can-revoke="isAdmin"
+              :can-revoke="canRevokeRoles"
               @revoke="handleRevoke"
             />
 

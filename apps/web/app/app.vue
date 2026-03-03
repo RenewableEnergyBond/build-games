@@ -49,9 +49,9 @@ onMounted(async () => {
 
 /**
  * Main navigation items.
- * Admin link is conditionally shown based on user role (E03-06).
+ * Admin link is conditionally shown based on permission (E03-07).
  */
-const { isAdmin } = useUserRole();
+const { canAccessAdmin } = usePermissions();
 
 const navigationItems = computed(() => {
   const items = [
@@ -60,7 +60,7 @@ const navigationItems = computed(() => {
     { label: "Documents", to: "/documents", icon: "i-lucide-file-check" },
   ];
 
-  if (isAdmin.value) {
+  if (canAccessAdmin.value) {
     items.push({ label: "Roles", to: "/admin/roles", icon: "i-lucide-shield-check" });
   }
 
