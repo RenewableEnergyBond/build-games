@@ -7,7 +7,7 @@
 | Smart Contracts | Solidity ^0.8.28, Foundry, OpenZeppelin 5.x |
 | Frontend | Nuxt 3 (Vue 3, TypeScript) |
 | UI | Nuxt UI v4 (Tailwind CSS v4, Reka UI) |
-| Web3 | wagmi v2 (@wagmi/vue), viem v2 |
+| Web3 | viem v2 (direct — no wagmi wrapper) |
 | Auth | Privy (`@privy-io/js-sdk-core`) — see [ADR-004](adr/ADR-004-auth-provider.md) |
 | Off-chain DB | Supabase (Postgres + RLS + Storage) |
 | File storage | Cloudflare R2 (private, documents never on-chain) |
@@ -70,6 +70,67 @@ Deploy order: RoleManager → DocumentAnchor → LifecycleEventLog.
 
 ---
 
+## Frontend Architecture
+
+The Nuxt 3 application in `apps/web/` follows a layered composable architecture.
+All blockchain and auth interactions are wrapped in composables — components never
+call Privy or viem directly.
+
+### Authentication Layer
+
+```
+plugins/privy.client.ts        → initialises Privy SDK ($privy)
+plugins/supabase.client.ts     → initialises Supabase client ($supabase)
+composables/useAuth.ts         → reactive auth state, email OTP + wallet SIWE
+```
+
+- `useAuth()` exposes `isAuthenticated`, `walletAddress`, `user`, login/logout actions
+- `onAuthSuccess()` / `onLogout()` hooks allow other composables to react to auth events
+- Session is restored on mount via `checkSession()`
+
+### Role & Permission Layer
+
+```
+composables/useUserRole.ts     → fetch current user's roles from Supabase
+composables/useAllRoles.ts     → fetch all role assignments (admin page)
+composables/usePermissions.ts  → semantic permission checks derived from roles
+composables/useRoleManager.ts  → on-chain grantRole / revokeRole via viem
+composables/useViemClients.ts  → publicClient (read) + walletClient (write)
+```
+
+- `usePermissions()` maps raw role booleans to domain actions (`canGrantRoles`,
+  `canAnchorDocuments`, `canViewProjects`, etc.) — UI components reference permissions,
+  not roles, for clean decoupling
+- `useRoleManager()` provides reactive transaction state (pending → confirming → confirmed)
+  with `txHash`, `txError` for UI feedback
+
+### UI Guards
+
+```
+middleware/auth.ts             → named route middleware (redirect if not authenticated / wrong role)
+components/RequireRole.vue     → conditional rendering wrapper by permission key
+```
+
+- Pages opt in with `definePageMeta({ middleware: "auth", auth: { requiredRole: "canAccessAdmin" } })`
+- `<RequireRole permission="canAnchorDocuments">` hides content without a wrapper div
+- Guards are client-side only — server-side protection is via Supabase RLS + contract access control
+
+### Permission Matrix
+
+| Permission              | Admin | Issuer | Operator | Viewer |
+|-------------------------|:-----:|:------:|:--------:|:------:|
+| canGrantRoles           |   ✓   |        |          |        |
+| canRevokeRoles          |   ✓   |        |          |        |
+| canAccessAdmin          |   ✓   |        |          |        |
+| canCreateProject        |   ✓   |   ✓    |          |        |
+| canAnchorDocuments      |   ✓   |   ✓    |          |        |
+| canPublishReports       |   ✓   |   ✓    |    ✓     |        |
+| canLogLifecycleEvents   |   ✓   |   ✓    |    ✓     |        |
+| canViewProjects         |   ✓   |   ✓    |    ✓     |   ✓    |
+| canViewDocuments        |   ✓   |   ✓    |    ✓     |   ✓    |
+
+---
+
 ## Data Flow
 
 ```
@@ -84,7 +145,7 @@ User (browser)
   │
   ├─ Metadata pointer ──────→ Pinata (IPFS CID stored off-chain)
   │
-  └─ On-chain writes ───────→ wagmi/viem → Avalanche C-Chain
+  └─ On-chain writes ───────→ viem → Avalanche C-Chain
                                   ├─ DocumentAnchor
                                   └─ LifecycleEventLog
                                           │
@@ -153,3 +214,8 @@ Both queries use cursor-based pagination to support projects with large event hi
   registry stay with the licensed MiFID intermediary.
 - **Privy for institutional UX** — stakeholders can authenticate via email (embedded wallet)
   without prior crypto experience; no blockchain knowledge required.
+  See [ADR-004](adr/ADR-004-auth-provider.md).
+- **Semantic permissions layer** — UI components check `usePermissions()` (domain actions)
+  rather than raw role hashes, making the permission model a single-file concern
+  (`composables/usePermissions.ts`). Guards operate at three levels: navigation filtering,
+  route middleware, and `<RequireRole>` component wrappers.

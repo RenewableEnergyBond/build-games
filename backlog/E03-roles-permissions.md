@@ -12,10 +12,10 @@ off-chain mirroring in Supabase RLS, and a UI for role administration.
 **So that** I can access the platform without prior crypto experience.
 
 **Acceptance criteria**
-- [ ] Auth provider integrated (Privy or Dynamic)
-- [ ] Wallet auto-created for email-only users (embedded wallet)
-- [ ] Session persisted across page reloads
-- [ ] Logout clears session and wallet connection
+- [x] Auth provider integrated (Privy or Dynamic)
+- [x] Wallet auto-created for email-only users (embedded wallet)
+- [x] Session persisted across page reloads
+- [x] Logout clears session and wallet connection
 
 ---
 
@@ -25,9 +25,9 @@ off-chain mirroring in Supabase RLS, and a UI for role administration.
 **So that** read-only queries do not require RPC calls.
 
 **Acceptance criteria**
-- [ ] Supabase `user_roles` table with `address`, `role`, `project_id`
-- [ ] RLS policies enforce Viewer read-only, Operator read-write on reports, Issuer full access
-- [ ] A sync mechanism updates Supabase when on-chain roles change (indexer event or webhook)
+- [x] Supabase `user_roles` table with `address`, `role`, `project_id`
+- [x] RLS policies enforce Viewer read-only, Operator read-write on reports, Issuer full access
+- [x] A sync mechanism updates Supabase when on-chain roles change (indexer event or webhook)
 
 ---
 
@@ -37,9 +37,9 @@ off-chain mirroring in Supabase RLS, and a UI for role administration.
 **So that** I control who can publish and who can view.
 
 **Acceptance criteria**
-- [ ] Admin page listing current roles per project
-- [ ] Grant role form: address + role → on-chain tx → Supabase sync
-- [ ] Revoke role → on-chain tx → Supabase sync
+- [x] Admin page listing current roles per project
+- [x] Grant role form: address + role → on-chain tx → Supabase sync
+- [x] Revoke role → on-chain tx → Supabase sync
 - [ ] Every change visible in the lifecycle event timeline
 
 ---
@@ -50,6 +50,6 @@ off-chain mirroring in Supabase RLS, and a UI for role administration.
 **So that** the interface is clean and I cannot trigger unauthorized transactions.
 
 **Acceptance criteria**
-- [ ] Navigation and action buttons adapt to the connected user's role
-- [ ] Unauthorized contract calls are blocked client-side before tx submission
-- [ ] Fallback: contract reverts with clear error if a restricted function is called
+- [x] Navigation and action buttons adapt to the connected user's role
+- [x] Unauthorized contract calls are blocked client-side before tx submission
+- [x] Fallback: contract reverts with clear error if a restricted function is called
