@@ -53,11 +53,7 @@ const navigationItems = [
           to="/"
           class="flex items-center gap-2 font-semibold text-lg tracking-tight"
         >
-          <!-- Brand mark: teal dot + wordmark -->
-          <span
-            class="inline-block size-2.5 rounded-full bg-primary-600 dark:bg-primary-400"
-          />
-          <span class="text-highlighted">rebond</span>
+          <RebondWordmark />
         </NuxtLink>
       </template>
 
@@ -80,11 +76,11 @@ const navigationItems = [
     <UFooter>
       <template #left>
         <div class="flex flex-col gap-1">
-          <p class="text-sm font-medium">
-            rebond.eco
+          <p class="text-sm">
+            <RebondWordmark /><span class="text-muted font-normal">.eco</span>
           </p>
           <p class="text-xs text-muted">
-            © {{ new Date().getFullYear() }} Rebond contributors · Built on Avalanche
+            © {{ new Date().getFullYear() }} <RebondWordmark class="text-xs" /> contributors · Built on Avalanche
           </p>
         </div>
       </template>
