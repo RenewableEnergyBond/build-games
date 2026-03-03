@@ -49,13 +49,23 @@ onMounted(async () => {
 
 /**
  * Main navigation items.
- * TODO (E03-04): filter by user role via `usePermissions()`.
+ * Admin link is conditionally shown based on user role (E03-06).
  */
-const navigationItems = [
-  { label: "Dashboard", to: "/", icon: "i-lucide-layout-dashboard" },
-  { label: "Projects", to: "/projects", icon: "i-lucide-folder-kanban" },
-  { label: "Documents", to: "/documents", icon: "i-lucide-file-check" },
-];
+const { isAdmin } = useUserRole();
+
+const navigationItems = computed(() => {
+  const items = [
+    { label: "Dashboard", to: "/", icon: "i-lucide-layout-dashboard" },
+    { label: "Projects", to: "/projects", icon: "i-lucide-folder-kanban" },
+    { label: "Documents", to: "/documents", icon: "i-lucide-file-check" },
+  ];
+
+  if (isAdmin.value) {
+    items.push({ label: "Roles", to: "/admin/roles", icon: "i-lucide-shield-check" });
+  }
+
+  return items;
+});
 </script>
 
 <template>
