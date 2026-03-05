@@ -15,15 +15,15 @@ reporting anchoring, and lifecycle tracking.
 **So that** I can represent a bond instrument on-chain with investor control.
 
 **Acceptance criteria**
-- [ ] ERC-20 standard with `Ownable` and `Pausable` (OpenZeppelin)
-- [ ] Whitelist: `whitelistAddress(address)` / `removeFromWhitelist(address)` — owner only
-- [ ] Transfer restriction: `_update()` override rejects transfers to non-whitelisted addresses
-- [ ] Mint: `mint(address to, uint256 amount)` — owner only, enforces `maxSupply`
-- [ ] Bond metadata stored on-chain: `nominalValue`, `couponRate`, `couponFrequency`, `issuanceDate`, `maturityDate`
-- [ ] `updateBondMetadata()` — owner only
-- [ ] `issuerHasAcceptedTerms` flag set at construction — immutable
-- [ ] Events: `AddressWhitelisted`, `AddressRemovedFromWhitelist`, `BondMetadataUpdated`
-- [ ] 100% test coverage
+- [x] ERC-20 standard with `Ownable` and `Pausable` (OpenZeppelin)
+- [x] Whitelist: `whitelistAddress(address)` / `removeFromWhitelist(address)` — owner only
+- [x] Transfer restriction: `_update()` override rejects transfers to non-whitelisted addresses
+- [x] Mint: `mint(address to, uint256 amount)` — owner only, enforces `maxSupply`
+- [x] Bond metadata stored on-chain: `nominalValue`, `couponRate`, `couponFrequency`, `issuanceDate`, `maturityDate`
+- [x] `updateBondMetadata()` — owner only
+- [x] `issuerHasAcceptedTerms` flag set at construction — immutable
+- [x] Events: `AddressWhitelisted`, `AddressRemovedFromWhitelist`, `BondMetadataUpdated`
+- [x] 100% test coverage
 
 ---
 
@@ -33,13 +33,13 @@ reporting anchoring, and lifecycle tracking.
 **So that** bond deployment is standardised and registered on-chain.
 
 **Acceptance criteria**
-- [ ] `deployBond(...)` open to any authenticated wallet (issuer = deployer = BondToken.owner())
-- [ ] Requires `issuerEngagement == true` parameter — reverts without it
-- [ ] Stores a registry of all deployed bond token addresses
-- [ ] `getBondCount()` / `getBondAtIndex(uint256)` for enumeration
-- [ ] `getBondsByIssuer(address)` for issuer-specific listing
-- [ ] Emits `BondTokenDeployed(address indexed tokenAddress, address indexed issuer, string name, string symbol, uint256 timestamp)`
-- [ ] 100% test coverage
+- [x] `deployBond(...)` open to any authenticated wallet (issuer = deployer = BondToken.owner())
+- [x] Requires `issuerEngagement == true` parameter — reverts without it
+- [x] Stores a registry of all deployed bond token addresses
+- [x] `getBondCount()` / `getBondAtIndex(uint256)` for enumeration
+- [x] `getBondsByIssuer(address)` for issuer-specific listing
+- [x] Emits `BondTokenDeployed(address indexed tokenAddress, address indexed issuer, string name, string symbol, uint256 timestamp)`
+- [x] 100% test coverage
 
 ---
 
@@ -49,12 +49,12 @@ reporting anchoring, and lifecycle tracking.
 **So that** published reporting has tamper-evident integrity.
 
 **Acceptance criteria**
-- [ ] `anchorReport(address tokenAddress, bytes32 docHash, string metadataURI)` — restricted to token owner
-- [ ] Duplicate `(tokenAddress, docHash)` is rejected (`DuplicateAnchor` error)
-- [ ] `getAnchor(address tokenAddress, bytes32 docHash)` → `(metadataURI, actor, timestamp)` — publicly readable
-- [ ] `getAnchorCount(address tokenAddress)` for enumeration
-- [ ] Emits `ReportAnchored(address indexed tokenAddress, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
-- [ ] 100% test coverage
+- [x] `anchorReport(address tokenAddress, bytes32 docHash, string metadataURI)` — restricted to token owner
+- [x] Duplicate `(tokenAddress, docHash)` is rejected (`DuplicateAnchor` error)
+- [x] `getAnchor(address tokenAddress, bytes32 docHash)` → `(metadataURI, actor, timestamp)` — publicly readable
+- [x] `getAnchorCount(address tokenAddress)` for enumeration
+- [x] Emits `ReportAnchored(address indexed tokenAddress, bytes32 docHash, string metadataURI, address actor, uint256 timestamp)`
+- [x] 100% test coverage
 
 ---
 
@@ -78,6 +78,6 @@ reporting anchoring, and lifecycle tracking.
 **So that** deployments are predictable and contracts are verified on Snowtrace.
 
 **Acceptance criteria**
-- [ ] `forge script` deploys platform contracts (BondFactory, ReportingAnchor, LifecycleEventLog)
-- [ ] Constructor args and deployed addresses logged to `packages/shared/deployments/`
+- [x] `forge script` deploys platform contracts (BondFactory, ReportingAnchor, LifecycleEventLog)
+- [x] Constructor args and deployed addresses logged to `packages/shared/deployments/`
 - [ ] Contracts verified on Snowtrace after deploy
