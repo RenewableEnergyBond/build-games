@@ -15,8 +15,8 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 
 ### Walkthrough Video Must Cover
 
-- [ ] Issuer onboarding: connect wallet, accept regulatory engagement
-- [ ] Bond token deployment via BondFactory (with engagement checkbox)
+- [x] Issuer onboarding: connect wallet, accept regulatory engagement
+- [x] Bond token deployment via BondFactory (with engagement checkbox)
 - [ ] Investor whitelist management (add/remove addresses)
 - [ ] Token minting to whitelisted investors
 - [ ] Report publishing with on-chain integrity anchor

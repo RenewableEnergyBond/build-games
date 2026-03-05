@@ -17,6 +17,8 @@
  */
 import type Privy from "@privy-io/js-sdk-core";
 import { getUserEmbeddedEthereumWallet } from "@privy-io/js-sdk-core";
+import { CHAIN_CONFIG } from "@rebond/shared";
+import { getAddress } from "viem";
 import type { AuthState, AuthUser, EmailLoginStep } from "~/types/auth";
 
 /**
@@ -248,21 +250,59 @@ export function useAuth() {
       const accounts = (await externalProvider.request({
         method: "eth_requestAccounts",
       })) as string[];
-      const address = accounts[0];
-      if (!address) {
+      const rawAddress = accounts[0];
+      if (!rawAddress) {
         throw new Error("No account found in wallet.");
       }
+      // EIP-55 checksum — SIWE spec requires mixed-case checksummed address
+      const address = getAddress(rawAddress);
 
-      // Step 2: Get chain ID
-      const chainIdHex = (await externalProvider.request({
+      // Step 2: Switch to the correct chain (Avalanche Fuji / Mainnet)
+      const config = useRuntimeConfig();
+      const expectedChainId = Number(config.public.chainId);
+      const expectedChainIdHex = `0x${expectedChainId.toString(16)}`;
+
+      const currentChainIdHex = (await externalProvider.request({
         method: "eth_chainId",
       })) as string;
 
-      // Step 3: Generate SIWE message
+      if (Number.parseInt(currentChainIdHex, 16) !== expectedChainId) {
+        const networkName = expectedChainId === 43_114 ? "mainnet" : "fuji";
+        const chainInfo = CHAIN_CONFIG[networkName];
+
+        try {
+          // Try switching to the chain
+          await externalProvider.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: expectedChainIdHex }],
+          });
+        } catch (switchError: unknown) {
+          // Chain not added yet — add it
+          const errorCode = (switchError as { code?: number })?.code;
+          if (errorCode === 4902) {
+            await externalProvider.request({
+              method: "wallet_addEthereumChain",
+              params: [
+                {
+                  chainId: expectedChainIdHex,
+                  chainName: chainInfo.name,
+                  nativeCurrency: { name: "AVAX", symbol: "AVAX", decimals: 18 },
+                  rpcUrls: [chainInfo.rpcUrl],
+                  blockExplorerUrls: [chainInfo.blockExplorerUrl],
+                },
+              ],
+            });
+          } else {
+            throw switchError;
+          }
+        }
+      }
+
+      // Step 3: Generate SIWE message with the correct chain
       const { message } = await sdk.auth.siwe.init(
         {
           address,
-          chainId: `eip155:${Number.parseInt(chainIdHex, 16)}`,
+          chainId: `eip155:${expectedChainId}`,
         },
         window.location.hostname,
         window.location.origin,

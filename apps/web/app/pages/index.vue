@@ -56,7 +56,7 @@
         <!-- CTAs -->
         <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <NuxtLink
-            to="#how-it-works"
+            to="/bonds/create"
             class="inline-flex items-center gap-2 rounded-full bg-gold-400 hover:bg-gold-300 text-rebond-950 font-semibold px-7 py-3.5 text-sm transition-colors"
           >
             Start issuing

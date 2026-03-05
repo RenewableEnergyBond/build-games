@@ -16,9 +16,9 @@ export type ContractName = "BondFactory" | "ReportingAnchor" | "LifecycleEventLo
  */
 export const DEPLOYED_ADDRESSES: Record<NetworkName, Record<ContractName, string>> = {
   fuji: {
-    BondFactory: "",
-    ReportingAnchor: "",
-    LifecycleEventLog: "",
+    BondFactory: "0x41B847aa6018c08146C9370C06ce6fA66d49bddE",
+    ReportingAnchor: "0x8b0f9e53f8C5934494d37Db886E944456bD1288C",
+    LifecycleEventLog: "0x5dBB20Cbf5AD4AEA90976E4e04F33EdD59C0c032",
   },
   mainnet: {
     BondFactory: "",

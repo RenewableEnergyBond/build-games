@@ -12,10 +12,10 @@ on Avalanche C-Chain via the BondFactory.
 **So that** I can prepare the token for deployment.
 
 **Acceptance criteria**
-- [ ] Form fields: token name, symbol, decimals, max supply
-- [ ] Bond metadata fields: nominal value (€), coupon rate (%), coupon frequency, issuance date, maturity date
-- [ ] Network selection: Avalanche C-Chain (Fuji for MVP)
-- [ ] Client-side validation before submission
+- [x] Form fields: token name, symbol, decimals, max supply
+- [x] Bond metadata fields: nominal value (€), coupon rate (%), coupon frequency, issuance date, maturity date
+- [x] Network selection: Avalanche C-Chain (Fuji for MVP)
+- [x] Client-side validation before submission
 
 ---
 
@@ -25,10 +25,10 @@ on Avalanche C-Chain via the BondFactory.
 **So that** the legal obligations are clear and recorded on-chain.
 
 **Acceptance criteria**
-- [ ] Mandatory checkbox: "I confirm that I bear full regulatory responsibility for this issuance"
-- [ ] Disclaimer text explaining what Rebond does and does not do
-- [ ] Checkbox state passed to `BondFactory.deployBond()` — deployment reverts without it
-- [ ] Engagement flag stored immutably in the deployed `BondToken` contract
+- [x] Mandatory checkbox: "I confirm that I bear full regulatory responsibility for this issuance"
+- [x] Disclaimer text explaining what Rebond does and does not do
+- [x] Checkbox state passed to `BondFactory.deployBond()` — deployment reverts without it
+- [x] Engagement flag stored immutably in the deployed `BondToken` contract
 
 ---
 
@@ -38,11 +38,11 @@ on Avalanche C-Chain via the BondFactory.
 **So that** the token exists on Avalanche and I can manage it.
 
 **Acceptance criteria**
-- [ ] Transaction sent via `viem` `writeContract` to `BondFactory.deployBond()`
-- [ ] UI shows tx status: pending → confirming → deployed
-- [ ] On confirmation, token address available from BondFactory registry (on-chain)
-- [ ] `TOKEN_DEPLOYED` lifecycle event recorded automatically
-- [ ] Bond appears in the issuer's dashboard
+- [x] Transaction sent via `viem` `writeContract` to `BondFactory.deployBond()`
+- [x] UI shows tx status: pending → confirming → deployed
+- [x] On confirmation, token address available from BondFactory registry (on-chain)
+- [x] `TOKEN_DEPLOYED` lifecycle event recorded automatically
+- [x] Bond appears in the issuer's dashboard
 
 ---
 
@@ -52,10 +52,10 @@ on Avalanche C-Chain via the BondFactory.
 **So that** I can navigate between my issuances.
 
 **Acceptance criteria**
-- [ ] Card grid with bond name, symbol, supply, stage, last activity
-- [ ] Data sourced from BondFactory registry (on-chain)
-- [ ] Link to individual bond management page
-- [ ] Only shows bonds where connected wallet is the owner
+- [x] Card grid with bond name, symbol, supply, stage, last activity
+- [x] Data sourced from BondFactory registry (on-chain)
+- [x] Link to individual bond management page
+- [x] Only shows bonds where connected wallet is the owner
 
 ---
 
@@ -65,8 +65,8 @@ on Avalanche C-Chain via the BondFactory.
 **So that** I can manage all aspects of a bond in one place.
 
 **Acceptance criteria**
-- [ ] Overview tab: token info (name, symbol, supply, bond terms, contract address)
-- [ ] Investors tab: whitelist management (see E05)
-- [ ] Reports tab: reporting publication (see E06)
-- [ ] Timeline tab: lifecycle events (see E07)
-- [ ] Link to block explorer (Snowtrace) for the token contract
+- [x] Overview tab: token info (name, symbol, supply, bond terms, contract address)
+- [x] Investors tab: whitelist management (see E05)
+- [x] Reports tab: reporting publication (see E06)
+- [x] Timeline tab: lifecycle events (see E07)
+- [x] Link to block explorer (Snowtrace) for the token contract
