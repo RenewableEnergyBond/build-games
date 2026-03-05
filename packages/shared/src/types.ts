@@ -74,3 +74,15 @@ export interface BondSummary {
 
 /** Transaction status for deployment UI. */
 export type TransactionStatus = "idle" | "pending" | "confirming" | "confirmed" | "error";
+
+/** Investor entry — combines on-chain whitelist status with balance and optional local label. */
+export interface InvestorInfo {
+  /** Investor wallet address (checksummed). */
+  readonly address: `0x${string}`;
+  /** Optional human-readable label (stored in localStorage, not on-chain). */
+  readonly label?: string;
+  /** Whether the address is currently whitelisted on-chain. */
+  readonly isWhitelisted: boolean;
+  /** Token balance (raw 18-decimal bigint). */
+  readonly balance: bigint;
+}

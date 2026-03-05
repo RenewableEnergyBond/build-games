@@ -12,11 +12,11 @@ mint bond tokens to whitelisted addresses.
 **So that** this address is authorised to receive tokens.
 
 **Acceptance criteria**
-- [ ] Input field for Ethereum address with validation (checksummed)
-- [ ] Optional: label / name for the address (stored locally or via indexer, not on-chain)
-- [ ] Transaction: `BondToken.whitelistAddress(address)` via viem
-- [ ] UI shows tx status: pending → confirmed
-- [ ] `AddressWhitelisted` event emitted and visible in the investor list
+- [x] Input field for Ethereum address with validation (checksummed)
+- [x] Optional: label / name for the address (stored locally or via indexer, not on-chain)
+- [x] Transaction: `BondToken.whitelistAddress(address)` via viem
+- [x] UI shows tx status: pending → confirmed
+- [x] `AddressWhitelisted` event emitted and visible in the investor list
 
 ---
 
@@ -26,10 +26,10 @@ mint bond tokens to whitelisted addresses.
 **So that** they can no longer receive tokens (revocation).
 
 **Acceptance criteria**
-- [ ] "Remove" action on each whitelisted address
-- [ ] Confirmation dialog before sending the transaction
-- [ ] Transaction: `BondToken.removeFromWhitelist(address)` via viem
-- [ ] `AddressRemovedFromWhitelist` event emitted
+- [x] "Remove" action on each whitelisted address
+- [x] Confirmation dialog before sending the transaction
+- [x] Transaction: `BondToken.removeFromWhitelist(address)` via viem
+- [x] `AddressRemovedFromWhitelist` event emitted
 
 ---
 
@@ -39,9 +39,9 @@ mint bond tokens to whitelisted addresses.
 **So that** I have a clear view of my investor registry.
 
 **Acceptance criteria**
-- [ ] Table: address, label (if any), whitelist status, token balance
-- [ ] Balances read from `BondToken.balanceOf(address)` on-chain
-- [ ] Count of whitelisted addresses displayed
+- [x] Table: address, label (if any), whitelist status, token balance
+- [x] Balances read from `BondToken.balanceOf(address)` on-chain
+- [x] Count of whitelisted addresses displayed
 - [ ] Export to CSV (optional for MVP)
 
 ---
@@ -52,11 +52,11 @@ mint bond tokens to whitelisted addresses.
 **So that** they receive their allocation.
 
 **Acceptance criteria**
-- [ ] Mint form: select investor address (from whitelist), enter amount
-- [ ] Client-side check: amount does not exceed remaining supply (`maxSupply - totalSupply`)
-- [ ] Transaction: `BondToken.mint(address, amount)` via viem
-- [ ] UI shows tx status: pending → confirmed
-- [ ] Updated balance displayed immediately after confirmation
+- [x] Mint form: select investor address (from whitelist), enter amount
+- [x] Client-side check: amount does not exceed remaining supply (`maxSupply - totalSupply`)
+- [x] Transaction: `BondToken.mint(address, amount)` via viem
+- [x] UI shows tx status: pending → confirmed
+- [x] Updated balance displayed immediately after confirmation
 
 ---
 
@@ -66,6 +66,6 @@ mint bond tokens to whitelisted addresses.
 **So that** I know how much has been minted vs. the maximum.
 
 **Acceptance criteria**
-- [ ] Display: `totalSupply` / `maxSupply` with progress bar
-- [ ] Number of unique token holders
-- [ ] All data read from on-chain (BondToken contract)
+- [x] Display: `totalSupply` / `maxSupply` with progress bar
+- [x] Number of unique token holders
+- [x] All data read from on-chain (BondToken contract)

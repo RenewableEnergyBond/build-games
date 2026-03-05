@@ -28,6 +28,20 @@ export const DEPLOYED_ADDRESSES: Record<NetworkName, Record<ContractName, string
 };
 
 /**
+ * Block number at which the platform contracts were deployed.
+ *
+ * Used as the lower bound for `eth_getLogs` queries so we never scan
+ * blocks that predate the platform. Every BondToken is created by the
+ * BondFactory, so this block is always a valid starting point.
+ *
+ * Value `0n` means "not yet deployed" (falls back to scanning from genesis).
+ */
+export const DEPLOYMENT_BLOCK: Record<NetworkName, bigint> = {
+  fuji: 52_389_873n,
+  mainnet: 0n,
+};
+
+/**
  * Get a deployed contract address for the given network.
  * Returns `null` if the contract has not been deployed yet.
  */

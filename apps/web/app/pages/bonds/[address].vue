@@ -15,8 +15,8 @@
 -->
 <script setup lang="ts">
 import { CHAIN_CONFIG } from "@rebond/shared";
-import type { BondSummary } from "@rebond/shared";
-import { formatUnits } from "viem";
+import type { BondSummary, InvestorInfo } from "@rebond/shared";
+import { formatUnits, parseUnits } from "viem";
 
 definePageMeta({
   middleware: "auth",
@@ -26,15 +26,29 @@ const route = useRoute();
 const { fetchBondSummary } = useBondFactory();
 const { walletAddress } = useAuth();
 const { network } = useSharedAddresses();
+const {
+  whitelistAddress,
+  removeFromWhitelist,
+  mintTokens,
+  fetchInvestors,
+  fetchSupplyInfo,
+  validateAddress,
+  transactionStatus,
+  transactionError,
+  transactionHash,
+  resetTransactionState,
+} = useBondToken();
 
 const chainConfig = computed(() => CHAIN_CONFIG[network]);
 const tokenAddress = computed(() => route.params.address as `0x${string}`);
+
+const { labels, setLabel, getLabel } = useInvestorLabels(tokenAddress);
 
 const bond = ref<BondSummary | null>(null);
 const isLoading = ref(true);
 const loadError = ref<string | null>(null);
 const isOwner = computed(() => {
-  if (!bond.value || !walletAddress.value) return false;
+  if (!(bond.value && walletAddress.value)) return false;
   return bond.value.owner.toLowerCase() === walletAddress.value.toLowerCase();
 });
 
@@ -56,6 +70,189 @@ async function loadBond(): Promise<void> {
 
 onMounted(() => {
   loadBond();
+});
+
+// ── Tab items ──────────────────────────────────────────────────────────
+
+const activeTab = ref("overview");
+
+const tabItems = [
+  { label: "Overview", value: "overview", icon: "i-lucide-info" },
+  { label: "Investors", value: "investors", icon: "i-lucide-users" },
+  { label: "Reports", value: "reports", icon: "i-lucide-file-text" },
+  { label: "Timeline", value: "timeline", icon: "i-lucide-clock" },
+];
+
+// ── Investors tab state ────────────────────────────────────────────────
+
+const investors = ref<InvestorInfo[]>([]);
+const supplyInfo = ref<{
+  totalSupply: bigint;
+  maxSupply: bigint;
+  remainingSupply: bigint;
+  holderCount: number;
+} | null>(null);
+const isLoadingInvestors = ref(false);
+const investorsError = ref<string | null>(null);
+
+// Add investor form
+const newInvestorAddress = ref("");
+const newInvestorLabel = ref("");
+const addressValidationError = ref<string | null>(null);
+
+// Remove confirmation
+const showRemoveModal = ref(false);
+const investorToRemove = ref<InvestorInfo | null>(null);
+
+// Mint modal
+const showMintModal = ref(false);
+const mintRecipient = ref<InvestorInfo | null>(null);
+const mintAmount = ref("");
+const mintAmountError = ref<string | null>(null);
+
+/**
+ * Load investors and supply info from on-chain.
+ */
+async function loadInvestors(): Promise<void> {
+  isLoadingInvestors.value = true;
+  investorsError.value = null;
+
+  try {
+    const investorList = await fetchInvestors(tokenAddress.value, (address) => getLabel(address));
+    investors.value = investorList;
+    supplyInfo.value = await fetchSupplyInfo(tokenAddress.value, investorList);
+  } catch (error: unknown) {
+    investorsError.value = error instanceof Error ? error.message : "Failed to load investor data.";
+  } finally {
+    isLoadingInvestors.value = false;
+  }
+}
+
+/**
+ * Handle adding a new investor to the whitelist.
+ */
+async function handleAddInvestor(): Promise<void> {
+  addressValidationError.value = null;
+
+  const validated = validateAddress(newInvestorAddress.value);
+  if (!validated) {
+    addressValidationError.value =
+      "Invalid Ethereum address. Please enter a valid checksummed address.";
+    return;
+  }
+
+  // Check if already in the list and whitelisted
+  const existing = investors.value.find(
+    (investor) => investor.address.toLowerCase() === validated.toLowerCase(),
+  );
+  if (existing?.isWhitelisted) {
+    addressValidationError.value = "This address is already whitelisted.";
+    return;
+  }
+
+  // Save label if provided
+  if (newInvestorLabel.value.trim().length > 0) {
+    setLabel(validated, newInvestorLabel.value.trim());
+  }
+
+  const success = await whitelistAddress(tokenAddress.value, validated);
+
+  if (success) {
+    newInvestorAddress.value = "";
+    newInvestorLabel.value = "";
+    await loadInvestors();
+  }
+}
+
+/**
+ * Confirm and execute investor removal from whitelist.
+ */
+function promptRemoveInvestor(investor: InvestorInfo): void {
+  investorToRemove.value = investor;
+  showRemoveModal.value = true;
+}
+
+async function confirmRemoveInvestor(): Promise<void> {
+  if (!investorToRemove.value) return;
+
+  const success = await removeFromWhitelist(tokenAddress.value, investorToRemove.value.address);
+
+  showRemoveModal.value = false;
+  investorToRemove.value = null;
+
+  if (success) {
+    await loadInvestors();
+  }
+}
+
+/**
+ * Open the mint modal for a specific investor.
+ */
+function openMintModal(investor: InvestorInfo): void {
+  mintRecipient.value = investor;
+  mintAmount.value = "";
+  mintAmountError.value = null;
+  resetTransactionState();
+  showMintModal.value = true;
+}
+
+/**
+ * Execute token minting to the selected investor.
+ */
+async function handleMint(): Promise<void> {
+  mintAmountError.value = null;
+
+  if (!mintRecipient.value) return;
+
+  const amountStr = mintAmount.value.trim();
+  if (amountStr.length === 0 || Number(amountStr) <= 0) {
+    mintAmountError.value = "Please enter a valid positive amount.";
+    return;
+  }
+
+  let amountWei: bigint;
+  try {
+    amountWei = parseUnits(amountStr, 18);
+  } catch {
+    mintAmountError.value = "Invalid amount format.";
+    return;
+  }
+
+  if (supplyInfo.value && amountWei > supplyInfo.value.remainingSupply) {
+    mintAmountError.value = `Amount exceeds remaining supply (${formatTokenAmount(supplyInfo.value.remainingSupply)} available).`;
+    return;
+  }
+
+  const success = await mintTokens(tokenAddress.value, mintRecipient.value.address, amountWei);
+
+  if (success) {
+    showMintModal.value = false;
+    mintRecipient.value = null;
+    mintAmount.value = "";
+    await loadInvestors();
+    // Refresh bond summary to update supply on overview tab
+    if (bond.value) {
+      bond.value = await fetchBondSummary(tokenAddress.value);
+    }
+  }
+}
+
+/** Count of currently whitelisted investors. */
+const whitelistedCount = computed(
+  () => investors.value.filter((investor) => investor.isWhitelisted).length,
+);
+
+/** Supply progress percentage. */
+const supplyProgress = computed(() => {
+  if (!supplyInfo.value || supplyInfo.value.maxSupply === 0n) return 0;
+  return Number((supplyInfo.value.totalSupply * 100n) / supplyInfo.value.maxSupply);
+});
+
+// Load investors when Investors tab is selected
+watch(activeTab, (tab) => {
+  if (tab === "investors" && investors.value.length === 0 && !isLoadingInvestors.value) {
+    loadInvestors();
+  }
 });
 
 // ── Formatting helpers ─────────────────────────────────────────────────
@@ -95,7 +292,15 @@ function truncateAddress(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
-function stageBadge(stage: string): { label: string; color: "primary" | "success" | "warning"; icon: string } {
+function formatTokenAmount(value: bigint): string {
+  return Number(formatUnits(value, 18)).toLocaleString();
+}
+
+function stageBadge(stage: string): {
+  label: string;
+  color: "primary" | "success" | "warning";
+  icon: string;
+} {
   switch (stage) {
     case "ACTIVE":
       return { label: "Active", color: "success", icon: "i-lucide-activity" };
@@ -105,17 +310,6 @@ function stageBadge(stage: string): { label: string; color: "primary" | "success
       return { label: "Issued", color: "primary", icon: "i-lucide-badge-check" };
   }
 }
-
-// ── Tab items ──────────────────────────────────────────────────────────
-
-const activeTab = ref("overview");
-
-const tabItems = [
-  { label: "Overview", value: "overview", icon: "i-lucide-info" },
-  { label: "Investors", value: "investors", icon: "i-lucide-users" },
-  { label: "Reports", value: "reports", icon: "i-lucide-file-text" },
-  { label: "Timeline", value: "timeline", icon: "i-lucide-clock" },
-];
 </script>
 
 <template>
@@ -361,20 +555,406 @@ const tabItems = [
         </UCard>
       </div>
 
-      <!-- Tab: Investors (placeholder for E05) -->
-      <div v-else-if="activeTab === 'investors'">
+      <!-- Tab: Investors (E05) -->
+      <div v-else-if="activeTab === 'investors'" class="space-y-6">
+
+        <!-- Supply overview (E05-05) -->
         <UCard>
-          <div class="flex flex-col items-center justify-center py-12 text-center">
+          <template #header>
+            <div class="flex items-center gap-2">
+              <UIcon name="i-lucide-bar-chart-3" class="size-5 text-primary-600" />
+              <h3 class="font-semibold">Supply Overview</h3>
+            </div>
+          </template>
+
+          <div v-if="isLoadingInvestors && !supplyInfo" class="flex justify-center py-6">
+            <UIcon name="i-lucide-loader-2" class="size-5 text-primary-500 animate-spin" />
+          </div>
+
+          <div v-else-if="supplyInfo" class="space-y-4">
+            <div class="flex items-end justify-between text-sm mb-1">
+              <span class="text-muted">Minted Supply</span>
+              <span class="font-medium">
+                {{ formatTokenAmount(supplyInfo.totalSupply) }}
+                / {{ formatTokenAmount(supplyInfo.maxSupply) }} tokens
+              </span>
+            </div>
+            <UProgress
+              :value="supplyProgress"
+              color="primary"
+              size="md"
+            />
+            <div class="grid grid-cols-3 gap-4 pt-2">
+              <div class="text-center">
+                <p class="text-xs text-muted uppercase tracking-wide">Total Supply</p>
+                <p class="text-lg font-bold">{{ formatTokenAmount(supplyInfo.totalSupply) }}</p>
+              </div>
+              <div class="text-center">
+                <p class="text-xs text-muted uppercase tracking-wide">Remaining</p>
+                <p class="text-lg font-bold">{{ formatTokenAmount(supplyInfo.remainingSupply) }}</p>
+              </div>
+              <div class="text-center">
+                <p class="text-xs text-muted uppercase tracking-wide">Token Holders</p>
+                <p class="text-lg font-bold">{{ supplyInfo.holderCount }}</p>
+              </div>
+            </div>
+          </div>
+        </UCard>
+
+        <!-- Add investor form (E05-01) -->
+        <UCard v-if="isOwner">
+          <template #header>
+            <div class="flex items-center gap-2">
+              <UIcon name="i-lucide-user-plus" class="size-5 text-primary-600" />
+              <h3 class="font-semibold">Add Investor to Whitelist</h3>
+            </div>
+          </template>
+
+          <form class="space-y-4" @submit.prevent="handleAddInvestor">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <UFormField label="Ethereum Address" required>
+                <UInput
+                  v-model="newInvestorAddress"
+                  placeholder="0x…"
+                  icon="i-lucide-wallet"
+                  class="font-mono"
+                />
+              </UFormField>
+              <UFormField label="Label (optional)">
+                <UInput
+                  v-model="newInvestorLabel"
+                  placeholder="e.g. Fund Alpha, Investor #3"
+                  icon="i-lucide-tag"
+                />
+              </UFormField>
+            </div>
+
+            <UAlert
+              v-if="addressValidationError"
+              color="error"
+              variant="subtle"
+              icon="i-lucide-alert-circle"
+              :title="addressValidationError"
+              class="text-sm"
+            />
+
+            <!-- Transaction status feedback -->
+            <UAlert
+              v-if="transactionStatus === 'pending'"
+              color="info"
+              variant="subtle"
+              icon="i-lucide-loader-2"
+              title="Please confirm the transaction in your wallet…"
+            />
+            <UAlert
+              v-if="transactionStatus === 'confirming'"
+              color="info"
+              variant="subtle"
+              icon="i-lucide-loader-2"
+              title="Waiting for on-chain confirmation…"
+            />
+            <UAlert
+              v-if="transactionStatus === 'confirmed' && activeTab === 'investors'"
+              color="success"
+              variant="subtle"
+              icon="i-lucide-check-circle"
+              title="Transaction confirmed successfully."
+            />
+            <UAlert
+              v-if="transactionStatus === 'error' && transactionError"
+              color="error"
+              variant="subtle"
+              icon="i-lucide-alert-circle"
+              :title="transactionError"
+            />
+
+            <div class="flex justify-end">
+              <UButton
+                type="submit"
+                label="Add to Whitelist"
+                icon="i-lucide-plus"
+                :loading="transactionStatus === 'pending' || transactionStatus === 'confirming'"
+                :disabled="transactionStatus === 'pending' || transactionStatus === 'confirming'"
+              />
+            </div>
+          </form>
+        </UCard>
+
+        <!-- Investor list (E05-03) -->
+        <UCard>
+          <template #header>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <UIcon name="i-lucide-users" class="size-5 text-primary-600" />
+                <h3 class="font-semibold">Investor Registry</h3>
+              </div>
+              <div class="flex items-center gap-3">
+                <UBadge
+                  :label="`${whitelistedCount} whitelisted`"
+                  color="primary"
+                  variant="subtle"
+                />
+                <UButton
+                  icon="i-lucide-refresh-cw"
+                  variant="ghost"
+                  size="xs"
+                  :loading="isLoadingInvestors"
+                  @click="loadInvestors"
+                />
+              </div>
+            </div>
+          </template>
+
+          <div v-if="isLoadingInvestors && investors.length === 0" class="flex justify-center py-12">
+            <div class="text-center space-y-3">
+              <UIcon name="i-lucide-loader-2" class="size-6 text-primary-500 animate-spin mx-auto" />
+              <p class="text-sm text-muted">Loading investor data from chain…</p>
+            </div>
+          </div>
+
+          <UAlert
+            v-else-if="investorsError"
+            color="error"
+            variant="subtle"
+            icon="i-lucide-alert-circle"
+            :title="investorsError"
+          >
+            <template #actions>
+              <UButton label="Retry" variant="outline" size="sm" @click="loadInvestors" />
+            </template>
+          </UAlert>
+
+          <div v-else-if="investors.length === 0" class="flex flex-col items-center justify-center py-12 text-center">
             <div class="size-12 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center mb-4">
               <UIcon name="i-lucide-users" class="size-6 text-primary-600 dark:text-primary-400" />
             </div>
-            <h3 class="text-lg font-semibold mb-2">Investor Whitelist</h3>
+            <h3 class="text-lg font-semibold mb-2">No Investors Yet</h3>
             <p class="text-sm text-muted max-w-md">
-              Manage the investor whitelist for this bond. Add or remove addresses authorised
-              to receive tokens. Coming in E05.
+              Add investor addresses to the whitelist above to authorise them to receive bond tokens.
             </p>
           </div>
+
+          <div v-else class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-gray-200 dark:border-gray-700">
+                  <th class="text-left py-3 px-3 font-medium text-muted">Address</th>
+                  <th class="text-left py-3 px-3 font-medium text-muted">Label</th>
+                  <th class="text-center py-3 px-3 font-medium text-muted">Status</th>
+                  <th class="text-right py-3 px-3 font-medium text-muted">Balance</th>
+                  <th v-if="isOwner" class="text-right py-3 px-3 font-medium text-muted">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="investor in investors"
+                  :key="investor.address"
+                  class="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                >
+                  <td class="py-3 px-3">
+                    <NuxtLink
+                      :to="`${chainConfig.blockExplorerUrl}/address/${investor.address}`"
+                      target="_blank"
+                      class="font-mono text-xs hover:text-primary-600 transition-colors inline-flex items-center gap-1"
+                    >
+                      {{ truncateAddress(investor.address) }}
+                      <UIcon name="i-lucide-external-link" class="size-3" />
+                    </NuxtLink>
+                  </td>
+                  <td class="py-3 px-3 text-muted">
+                    {{ investor.label || "—" }}
+                  </td>
+                  <td class="py-3 px-3 text-center">
+                    <UBadge
+                      v-if="investor.isWhitelisted"
+                      label="Whitelisted"
+                      color="success"
+                      variant="subtle"
+                      size="xs"
+                    />
+                    <UBadge
+                      v-else
+                      label="Removed"
+                      color="neutral"
+                      variant="subtle"
+                      size="xs"
+                    />
+                  </td>
+                  <td class="py-3 px-3 text-right font-mono text-xs">
+                    {{ formatTokenAmount(investor.balance) }}
+                  </td>
+                  <td v-if="isOwner" class="py-3 px-3 text-right">
+                    <div class="flex items-center justify-end gap-1">
+                      <UButton
+                        v-if="investor.isWhitelisted"
+                        label="Mint"
+                        icon="i-lucide-coins"
+                        variant="soft"
+                        size="xs"
+                        @click="openMintModal(investor)"
+                      />
+                      <UButton
+                        v-if="investor.isWhitelisted"
+                        icon="i-lucide-user-minus"
+                        variant="soft"
+                        color="error"
+                        size="xs"
+                        @click="promptRemoveInvestor(investor)"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </UCard>
+
+        <!-- Remove confirmation modal (E05-02) -->
+        <UModal v-model:open="showRemoveModal">
+          <template #content>
+            <UCard>
+              <template #header>
+                <div class="flex items-center gap-2">
+                  <UIcon name="i-lucide-alert-triangle" class="size-5 text-amber-500" />
+                  <h3 class="font-semibold">Remove from Whitelist</h3>
+                </div>
+              </template>
+
+              <p class="text-sm text-muted mb-4">
+                Are you sure you want to remove this address from the whitelist?
+                This address will no longer be able to receive token transfers.
+              </p>
+
+              <div v-if="investorToRemove" class="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 mb-4">
+                <p class="font-mono text-xs break-all">{{ investorToRemove.address }}</p>
+                <p v-if="investorToRemove.label" class="text-sm text-muted mt-1">
+                  {{ investorToRemove.label }}
+                </p>
+                <p v-if="investorToRemove.balance > 0n" class="text-sm text-amber-600 mt-1">
+                  ⚠ This address holds {{ formatTokenAmount(investorToRemove.balance) }} tokens
+                </p>
+              </div>
+
+              <UAlert
+                v-if="transactionStatus === 'pending' || transactionStatus === 'confirming'"
+                color="info"
+                variant="subtle"
+                icon="i-lucide-loader-2"
+                :title="transactionStatus === 'pending' ? 'Confirm in wallet…' : 'Waiting for confirmation…'"
+                class="mb-4"
+              />
+
+              <UAlert
+                v-if="transactionStatus === 'error' && transactionError"
+                color="error"
+                variant="subtle"
+                icon="i-lucide-alert-circle"
+                :title="transactionError"
+                class="mb-4"
+              />
+
+              <div class="flex justify-end gap-2">
+                <UButton
+                  label="Cancel"
+                  variant="outline"
+                  @click="showRemoveModal = false"
+                />
+                <UButton
+                  label="Remove"
+                  color="error"
+                  icon="i-lucide-user-minus"
+                  :loading="transactionStatus === 'pending' || transactionStatus === 'confirming'"
+                  :disabled="transactionStatus === 'pending' || transactionStatus === 'confirming'"
+                  @click="confirmRemoveInvestor"
+                />
+              </div>
+            </UCard>
+          </template>
+        </UModal>
+
+        <!-- Mint modal (E05-04) -->
+        <UModal v-model:open="showMintModal">
+          <template #content>
+            <UCard>
+              <template #header>
+                <div class="flex items-center gap-2">
+                  <UIcon name="i-lucide-coins" class="size-5 text-primary-600" />
+                  <h3 class="font-semibold">Mint Tokens</h3>
+                </div>
+              </template>
+
+              <div v-if="mintRecipient" class="space-y-4">
+                <div>
+                  <p class="text-xs text-muted uppercase tracking-wide mb-1">Recipient</p>
+                  <p class="font-mono text-xs break-all">{{ mintRecipient.address }}</p>
+                  <p v-if="mintRecipient.label" class="text-sm text-muted">
+                    {{ mintRecipient.label }}
+                  </p>
+                </div>
+
+                <div>
+                  <p class="text-xs text-muted uppercase tracking-wide mb-1">Current Balance</p>
+                  <p class="font-medium">{{ formatTokenAmount(mintRecipient.balance) }} tokens</p>
+                </div>
+
+                <div v-if="supplyInfo">
+                  <p class="text-xs text-muted uppercase tracking-wide mb-1">Available to Mint</p>
+                  <p class="font-medium">{{ formatTokenAmount(supplyInfo.remainingSupply) }} tokens</p>
+                </div>
+
+                <UFormField label="Amount to Mint" required>
+                  <UInput
+                    v-model="mintAmount"
+                    type="number"
+                    placeholder="e.g. 1000"
+                    icon="i-lucide-hash"
+                    step="any"
+                    min="0"
+                  />
+                </UFormField>
+
+                <UAlert
+                  v-if="mintAmountError"
+                  color="error"
+                  variant="subtle"
+                  icon="i-lucide-alert-circle"
+                  :title="mintAmountError"
+                />
+
+                <UAlert
+                  v-if="transactionStatus === 'pending' || transactionStatus === 'confirming'"
+                  color="info"
+                  variant="subtle"
+                  icon="i-lucide-loader-2"
+                  :title="transactionStatus === 'pending' ? 'Confirm in wallet…' : 'Waiting for confirmation…'"
+                />
+
+                <UAlert
+                  v-if="transactionStatus === 'error' && transactionError"
+                  color="error"
+                  variant="subtle"
+                  icon="i-lucide-alert-circle"
+                  :title="transactionError"
+                />
+
+                <div class="flex justify-end gap-2 pt-2">
+                  <UButton
+                    label="Cancel"
+                    variant="outline"
+                    @click="showMintModal = false"
+                  />
+                  <UButton
+                    label="Mint Tokens"
+                    icon="i-lucide-coins"
+                    :loading="transactionStatus === 'pending' || transactionStatus === 'confirming'"
+                    :disabled="transactionStatus === 'pending' || transactionStatus === 'confirming'"
+                    @click="handleMint"
+                  />
+                </div>
+              </div>
+            </UCard>
+          </template>
+        </UModal>
       </div>
 
       <!-- Tab: Reports (placeholder for E06) -->
