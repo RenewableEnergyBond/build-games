@@ -29,4 +29,10 @@ export type AuthState =
   | { status: "authenticated"; user: AuthUser };
 
 /** Steps of the email OTP login flow. */
-export type EmailLoginStep = "idle" | "sending-code" | "awaiting-code" | "verifying" | "done" | "error";
+export type EmailLoginStep =
+  | "idle"
+  | "sending-code"
+  | "awaiting-code"
+  | "verifying"
+  | "done"
+  | "error";

@@ -13,8 +13,8 @@
  * @see ADR-003 for the rationale behind choosing Privy over Dynamic.xyz
  * @see https://docs.privy.io/guide/headless/setup
  */
+import { avalanche, avalancheFuji } from "@privy-io/chains";
 import Privy, { LocalStorage } from "@privy-io/js-sdk-core";
-import { avalancheFuji, avalanche } from "@privy-io/chains";
 
 export default defineNuxtPlugin({
   name: "privy",
@@ -62,11 +62,7 @@ export default defineNuxtPlugin({
     iframe.addEventListener("load", () => {
       if (iframe.contentWindow) {
         privy.setMessagePoster({
-          postMessage: (
-            message: unknown,
-            targetOrigin: string,
-            transfer?: Transferable,
-          ) => {
+          postMessage: (message: unknown, targetOrigin: string, _transfer?: Transferable) => {
             iframe.contentWindow?.postMessage(message, targetOrigin);
           },
           reload: () => {

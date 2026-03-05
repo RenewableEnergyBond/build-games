@@ -263,120 +263,121 @@
 
 <script setup lang="ts">
 interface StatStrip {
-  label: string
-  value: string
+  label: string;
+  value: string;
 }
 
 interface PainPoint {
-  icon: string
-  iconColorClass: string
-  accentColor: string
-  label: string
-  description: string
+  icon: string;
+  iconColorClass: string;
+  accentColor: string;
+  label: string;
+  description: string;
 }
 
 interface Step {
-  icon: string
-  iconColorClass: string
-  badgeClass: string
-  title: string
-  description: string
+  icon: string;
+  iconColorClass: string;
+  badgeClass: string;
+  title: string;
+  description: string;
 }
 
 interface TrustSignal {
-  icon: string
-  iconBgClass: string
-  label: string
-  description: string
+  icon: string;
+  iconBgClass: string;
+  label: string;
+  description: string;
 }
 
 const statsStrip: StatStrip[] = [
-  { label: 'Network', value: 'Avalanche C-Chain' },
-  { label: 'Token standard', value: 'ERC-20 security token' },
-  { label: 'Documents', value: '100% off-chain, hash-anchored' },
-  { label: 'Auth', value: 'Email → wallet via Privy' },
-]
+  { label: "Network", value: "Avalanche C-Chain" },
+  { label: "Token standard", value: "ERC-20 security token" },
+  { label: "Documents", value: "100% off-chain, hash-anchored" },
+  { label: "Auth", value: "Email → wallet via Privy" },
+];
 
 const painPoints: PainPoint[] = [
   {
-    icon: 'i-lucide-eye-off',
-    iconColorClass: 'text-rose-500',
-    accentColor: '#f43f5e',
-    label: 'No verifiable reporting',
+    icon: "i-lucide-eye-off",
+    iconColorClass: "text-rose-500",
+    accentColor: "#f43f5e",
+    label: "No verifiable reporting",
     description:
-      'Investors cannot independently check whether a published document is authentic or has been modified.',
+      "Investors cannot independently check whether a published document is authentic or has been modified.",
   },
   {
-    icon: 'i-lucide-building-2',
-    iconColorClass: 'text-rose-400',
-    accentColor: '#fb7185',
-    label: 'Infrastructure built for large deals',
+    icon: "i-lucide-building-2",
+    iconColorClass: "text-rose-400",
+    accentColor: "#fb7185",
+    label: "Infrastructure built for large deals",
     description:
-      'Custodians, CSDs, and intermediaries are designed for €500M+ transactions — not the €5M–€50M mid-market range.',
+      "Custodians, CSDs, and intermediaries are designed for €500M+ transactions — not the €5M–€50M mid-market range.",
   },
   {
-    icon: 'i-lucide-leaf',
-    iconColorClass: 'text-green-rebond-500',
-    accentColor: '#4a9f6d',
-    label: 'Green bond greenwashing risk',
-    description:
-      'ESG commitments without cryptographic traceability are unverifiable claims.',
+    icon: "i-lucide-leaf",
+    iconColorClass: "text-green-rebond-500",
+    accentColor: "#4a9f6d",
+    label: "Green bond greenwashing risk",
+    description: "ESG commitments without cryptographic traceability are unverifiable claims.",
   },
-]
+];
 
 const steps: Step[] = [
   {
-    icon: 'i-lucide-wallet',
-    iconColorClass: 'text-secondary-500 dark:text-secondary-400',
-    badgeClass: 'bg-secondary-100 dark:bg-secondary-900 text-secondary-700 dark:text-secondary-300',
-    title: 'Connect your wallet',
+    icon: "i-lucide-wallet",
+    iconColorClass: "text-secondary-500 dark:text-secondary-400",
+    badgeClass: "bg-secondary-100 dark:bg-secondary-900 text-secondary-700 dark:text-secondary-300",
+    title: "Connect your wallet",
     description:
-      'Log in with your email — Privy creates a non-custodial wallet automatically. No MetaMask or seed phrase required.',
+      "Log in with your email — Privy creates a non-custodial wallet automatically. No MetaMask or seed phrase required.",
   },
   {
-    icon: 'i-lucide-settings-2',
-    iconColorClass: 'text-primary-600 dark:text-primary-400',
-    badgeClass: 'bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300',
-    title: 'Configure your bond',
+    icon: "i-lucide-settings-2",
+    iconColorClass: "text-primary-600 dark:text-primary-400",
+    badgeClass: "bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300",
+    title: "Configure your bond",
     description:
-      'Fill in the guided form: name, symbol, nominal value, coupon rate, maturity date, and max supply.',
+      "Fill in the guided form: name, symbol, nominal value, coupon rate, maturity date, and max supply.",
   },
   {
-    icon: 'i-lucide-rocket',
-    iconColorClass: 'text-primary-600 dark:text-primary-400',
-    badgeClass: 'bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300',
-    title: 'Deploy on Avalanche',
+    icon: "i-lucide-rocket",
+    iconColorClass: "text-primary-600 dark:text-primary-400",
+    badgeClass: "bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300",
+    title: "Deploy on Avalanche",
     description:
-      'Accept the regulatory engagement and deploy your ERC-20 security token in a single on-chain transaction.',
+      "Accept the regulatory engagement and deploy your ERC-20 security token in a single on-chain transaction.",
   },
   {
-    icon: 'i-lucide-file-check-2',
-    iconColorClass: 'text-gold-600 dark:text-gold-400',
-    badgeClass: 'bg-gold-100 dark:bg-gold-900/30 text-gold-700 dark:text-gold-300',
-    title: 'Report and trace',
+    icon: "i-lucide-file-check-2",
+    iconColorClass: "text-gold-600 dark:text-gold-400",
+    badgeClass: "bg-gold-100 dark:bg-gold-900/30 text-gold-700 dark:text-gold-300",
+    title: "Report and trace",
     description:
-      'Publish structured reports with on-chain hash anchoring and record lifecycle milestones as they occur.',
+      "Publish structured reports with on-chain hash anchoring and record lifecycle milestones as they occur.",
   },
-]
+];
 
 const trustSignals: TrustSignal[] = [
   {
-    icon: 'i-lucide-zap',
-    iconBgClass: 'bg-rebond-600',
-    label: 'Avalanche C-Chain',
-    description: 'Sub-second finality on a production-grade, EVM-compatible network.',
+    icon: "i-lucide-zap",
+    iconBgClass: "bg-rebond-600",
+    label: "Avalanche C-Chain",
+    description: "Sub-second finality on a production-grade, EVM-compatible network.",
   },
   {
-    icon: 'i-lucide-lock-keyhole',
-    iconBgClass: 'bg-green-rebond-600',
-    label: 'Documents never on-chain',
-    description: 'Only the keccak256 hash is anchored. Your files stay where you choose to store them.',
+    icon: "i-lucide-lock-keyhole",
+    iconBgClass: "bg-green-rebond-600",
+    label: "Documents never on-chain",
+    description:
+      "Only the keccak256 hash is anchored. Your files stay where you choose to store them.",
   },
   {
-    icon: 'i-lucide-key-round',
-    iconBgClass: 'bg-gold-600',
-    label: 'You own your contract',
-    description: 'BondToken.owner() is your wallet. No admin keys, no platform override, no lock-in.',
+    icon: "i-lucide-key-round",
+    iconBgClass: "bg-gold-600",
+    label: "You own your contract",
+    description:
+      "BondToken.owner() is your wallet. No admin keys, no platform override, no lock-in.",
   },
-]
+];
 </script>

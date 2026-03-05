@@ -8,7 +8,7 @@
     inverted — lighter colour variants for use on dark/primary-filled backgrounds (default: false)
 -->
 <script setup lang="ts">
-withDefaults(defineProps<{ inverted?: boolean }>(), { inverted: false })
+withDefaults(defineProps<{ inverted?: boolean }>(), { inverted: false });
 </script>
 
 <template>

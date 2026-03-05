@@ -17,7 +17,7 @@
  */
 import type Privy from "@privy-io/js-sdk-core";
 import { getUserEmbeddedEthereumWallet } from "@privy-io/js-sdk-core";
-import type { AuthUser, AuthState, EmailLoginStep } from "~/types/auth";
+import type { AuthState, AuthUser, EmailLoginStep } from "~/types/auth";
 
 /**
  * Inferred Privy User type from the SDK's UserApi.get() return.
@@ -35,8 +35,7 @@ function extractWalletAddress(privyUser: PrivyUser): string | undefined {
   if (embedded?.address) return embedded.address;
 
   const walletAccount = privyUser.linked_accounts?.find(
-    (account: { type: string }) =>
-      account.type === "wallet" && "address" in account,
+    (account: { type: string }) => account.type === "wallet" && "address" in account,
   );
   if (walletAccount && "address" in walletAccount) {
     return (walletAccount as { address: string }).address;
@@ -93,10 +92,7 @@ export function useAuth() {
   }));
 
   /** Email OTP flow step — used by the login form to show appropriate UI. */
-  const emailLoginStep = useState<EmailLoginStep>(
-    "email-login-step",
-    () => "idle",
-  );
+  const emailLoginStep = useState<EmailLoginStep>("email-login-step", () => "idle");
 
   /** Error message from the last auth operation. */
   const authError = useState<string | null>("auth-error", () => null);
@@ -106,9 +102,7 @@ export function useAuth() {
 
   // ── Derived state ────────────────────────────────────────────────────
 
-  const isAuthenticated = computed(
-    () => authState.value.status === "authenticated",
-  );
+  const isAuthenticated = computed(() => authState.value.status === "authenticated");
 
   const user = computed<AuthUser | null>(() =>
     authState.value.status === "authenticated" ? authState.value.user : null,
@@ -179,9 +173,7 @@ export function useAuth() {
     } catch (error) {
       emailLoginStep.value = "error";
       authError.value =
-        error instanceof Error
-          ? error.message
-          : "Failed to send verification code.";
+        error instanceof Error ? error.message : "Failed to send verification code.";
       return false;
     }
   }
@@ -203,16 +195,11 @@ export function useAuth() {
     emailLoginStep.value = "verifying";
 
     try {
-      const result = await sdk.auth.email.loginWithCode(
-        email,
-        code,
-        "login-or-sign-up",
-        {
-          embedded: {
-            ethereum: { createOnLogin: "users-without-wallets" },
-          },
+      const result = await sdk.auth.email.loginWithCode(email, code, "login-or-sign-up", {
+        embedded: {
+          ethereum: { createOnLogin: "users-without-wallets" },
         },
-      );
+      });
 
       authState.value = {
         status: "authenticated",
@@ -227,10 +214,7 @@ export function useAuth() {
       return true;
     } catch (error) {
       emailLoginStep.value = "error";
-      authError.value =
-        error instanceof Error
-          ? error.message
-          : "Invalid verification code.";
+      authError.value = error instanceof Error ? error.message : "Invalid verification code.";
       return false;
     }
   }
@@ -247,9 +231,9 @@ export function useAuth() {
    *   3. Sign the message with the wallet
    *   4. Authenticate with Privy using the signature
    */
-  async function loginWithWallet(
-    externalProvider: { request: (args: { method: string; params?: unknown[] }) => Promise<unknown> },
-  ): Promise<boolean> {
+  async function loginWithWallet(externalProvider: {
+    request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+  }): Promise<boolean> {
     const sdk = privy.value;
     if (!sdk) {
       authError.value = "Authentication service is not configured.";
@@ -304,8 +288,7 @@ export function useAuth() {
       return true;
     } catch (error) {
       authState.value = { status: "unauthenticated" };
-      authError.value =
-        error instanceof Error ? error.message : "Wallet login failed.";
+      authError.value = error instanceof Error ? error.message : "Wallet login failed.";
       return false;
     }
   }
