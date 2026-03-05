@@ -207,8 +207,8 @@ describe("useBondToken", () => {
       const investors = await composable.fetchInvestors(TOKEN_ADDRESS);
 
       expect(investors).toHaveLength(1);
-      expect(investors[0].isWhitelisted).toBe(true);
-      expect(investors[0].balance).toBe(500n * 10n ** 18n);
+      expect(investors[0]!.isWhitelisted).toBe(true);
+      expect(investors[0]!.balance).toBe(500n * 10n ** 18n);
     });
 
     it("marks removed investors as not whitelisted", async () => {
@@ -227,7 +227,7 @@ describe("useBondToken", () => {
       const investors = await composable.fetchInvestors(TOKEN_ADDRESS);
 
       expect(investors).toHaveLength(1);
-      expect(investors[0].isWhitelisted).toBe(false);
+      expect(investors[0]!.isWhitelisted).toBe(false);
     });
   });
 
