@@ -5,7 +5,13 @@
  * without requiring an actual blockchain connection.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
+import { readonly, ref } from "vue";
+
+// ── Stub Nuxt auto-imports from Vue ───────────────────────────────────
+
+vi.stubGlobal("ref", ref);
+vi.stubGlobal("readonly", readonly);
+vi.stubGlobal("computed", (fn: () => unknown) => ({ value: fn() }));
 
 // ── Mock viem ────────────────────────────────────────────────────────────
 
@@ -13,6 +19,7 @@ const mockWriteContract = vi.fn();
 const mockWaitForTransactionReceipt = vi.fn();
 const mockMulticall = vi.fn();
 const mockGetLogs = vi.fn();
+const mockGetBlockNumber = vi.fn();
 
 const mockWalletClient = {
   account: { address: "0x1234567890abcdef1234567890abcdef12345678" as `0x${string}` },
@@ -23,6 +30,7 @@ const mockPublicClient = {
   waitForTransactionReceipt: mockWaitForTransactionReceipt,
   multicall: mockMulticall,
   getLogs: mockGetLogs,
+  getBlockNumber: mockGetBlockNumber,
 };
 
 vi.stubGlobal("useViemClients", () => ({
@@ -50,6 +58,7 @@ describe("useBondToken", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetBlockNumber.mockResolvedValue(52_390_000n);
     composable = useBondToken();
   });
 

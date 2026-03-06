@@ -15,7 +15,7 @@
 -->
 <script setup lang="ts">
 import { CHAIN_CONFIG } from "@rebond/shared";
-import type { BondSummary, InvestorInfo } from "@rebond/shared";
+import type { BondSummary, InvestorInfo, ReportAnchor, VerificationResult } from "@rebond/shared";
 import { formatUnits, parseUnits } from "viem";
 
 definePageMeta({
@@ -43,6 +43,20 @@ const chainConfig = computed(() => CHAIN_CONFIG[network]);
 const tokenAddress = computed(() => route.params.address as `0x${string}`);
 
 const { labels, setLabel, getLabel } = useInvestorLabels(tokenAddress);
+
+const {
+  computeFileHash,
+  uploadFile,
+  pinMetadata,
+  anchorReport,
+  fetchReports,
+  downloadAndVerify,
+  getDownloadUrl,
+  transactionStatus: reportTxStatus,
+  transactionError: reportTxError,
+  transactionHash: reportTxHash,
+  resetTransactionState: resetReportTxState,
+} = useReportingAnchor();
 
 const bond = ref<BondSummary | null>(null);
 const isLoading = ref(true);
@@ -253,7 +267,243 @@ watch(activeTab, (tab) => {
   if (tab === "investors" && investors.value.length === 0 && !isLoadingInvestors.value) {
     loadInvestors();
   }
+  if (tab === "reports" && reports.value.length === 0 && !isLoadingReports.value) {
+    loadReports();
+  }
 });
+
+// ── Reports tab state (E06) ────────────────────────────────────────────
+
+const reports = ref<ReportAnchor[]>([]);
+const isLoadingReports = ref(false);
+const reportsError = ref<string | null>(null);
+
+// Upload form
+const reportFile = ref<File | null>(null);
+const reportName = ref("");
+const reportType = ref("Annual Report");
+const reportingPeriod = ref("");
+const computedHash = ref<`0x${string}` | null>(null);
+const isUploading = ref(false);
+const uploadStep = ref<"idle" | "hashing" | "uploading" | "pinning" | "anchoring" | "done" | "error">("idle");
+const uploadError = ref<string | null>(null);
+
+// Drag-and-drop state
+const isDragOver = ref(false);
+
+// Verification
+const verificationResults = ref<Map<string, VerificationResult>>(new Map());
+const verifyingHash = ref<string | null>(null);
+
+const reportTypeOptions = [
+  "Annual Report",
+  "Semi-Annual Report",
+  "Quarterly Report",
+  "Financial Statement",
+  "Impact Report",
+  "Investor Update",
+  "Audit Report",
+  "Other",
+];
+
+/**
+ * Handle file selection from input or drag-and-drop.
+ */
+async function handleFileSelected(file: File): Promise<void> {
+  reportFile.value = file;
+  computedHash.value = null;
+
+  // Auto-compute hash on file selection
+  try {
+    computedHash.value = await computeFileHash(file);
+  } catch (error: unknown) {
+    console.warn("Failed to compute file hash:", error);
+  }
+}
+
+function handleFileInput(event: Event): void {
+  const target = event.target as HTMLInputElement;
+  if (target.files?.[0]) {
+    handleFileSelected(target.files[0]);
+  }
+}
+
+function handleDrop(event: DragEvent): void {
+  isDragOver.value = false;
+  const file = event.dataTransfer?.files?.[0];
+  if (file) {
+    handleFileSelected(file);
+  }
+}
+
+function handleDragOver(event: DragEvent): void {
+  event.preventDefault();
+  isDragOver.value = true;
+}
+
+function handleDragLeave(): void {
+  isDragOver.value = false;
+}
+
+/**
+ * Full upload & anchor flow.
+ */
+async function handleUploadAndAnchor(): Promise<void> {
+  if (!reportFile.value || !reportName.value.trim() || !reportingPeriod.value.trim()) {
+    uploadError.value = "Please fill in all required fields and select a file.";
+    return;
+  }
+
+  uploadError.value = null;
+  isUploading.value = true;
+  uploadStep.value = "hashing";
+
+  try {
+    // Step 1: Compute hash (may already be done)
+    if (!computedHash.value) {
+      computedHash.value = await computeFileHash(reportFile.value);
+    }
+    const docHash = computedHash.value;
+
+    // Step 2: Upload file to R2
+    uploadStep.value = "uploading";
+    const fileKey = await uploadFile(reportFile.value, tokenAddress.value);
+
+    // Step 3: Pin metadata to IPFS
+    uploadStep.value = "pinning";
+    const metadataURI = await pinMetadata({
+      name: reportName.value.trim(),
+      reportType: reportType.value,
+      tokenAddress: tokenAddress.value,
+      reportingPeriod: reportingPeriod.value.trim(),
+      anchorDate: new Date().toISOString(),
+      docHash,
+      fileKey,
+    });
+
+    // Step 4: Anchor on-chain + record lifecycle event
+    uploadStep.value = "anchoring";
+    const success = await anchorReport(
+      tokenAddress.value,
+      docHash,
+      metadataURI,
+      reportName.value.trim(),
+    );
+
+    if (success) {
+      uploadStep.value = "done";
+
+      // Reset form
+      reportFile.value = null;
+      reportName.value = "";
+      reportType.value = "Annual Report";
+      reportingPeriod.value = "";
+      computedHash.value = null;
+
+      // Reload reports
+      await loadReports();
+    } else {
+      uploadStep.value = "error";
+      uploadError.value = reportTxError.value ?? "Anchor transaction failed.";
+    }
+  } catch (error: unknown) {
+    uploadStep.value = "error";
+    uploadError.value = error instanceof Error ? error.message : "Upload failed.";
+  } finally {
+    isUploading.value = false;
+  }
+}
+
+/**
+ * Load anchored reports from on-chain.
+ */
+async function loadReports(): Promise<void> {
+  isLoadingReports.value = true;
+  reportsError.value = null;
+
+  try {
+    reports.value = await fetchReports(tokenAddress.value);
+  } catch (error: unknown) {
+    reportsError.value = error instanceof Error ? error.message : "Failed to load reports.";
+  } finally {
+    isLoadingReports.value = false;
+  }
+}
+
+/**
+ * Verify a report's integrity by downloading and hashing.
+ */
+async function handleVerify(report: ReportAnchor): Promise<void> {
+  if (!report.fileKey) {
+    return;
+  }
+
+  verifyingHash.value = report.docHash;
+
+  try {
+    const result = await downloadAndVerify(
+      tokenAddress.value,
+      report.docHash,
+      report.fileKey,
+    );
+    verificationResults.value.set(report.docHash, result);
+  } catch (error: unknown) {
+    verificationResults.value.set(report.docHash, {
+      verified: false,
+      onChainHash: report.docHash,
+      computedHash: "0x" as `0x${string}`,
+    });
+  } finally {
+    verifyingHash.value = null;
+  }
+}
+
+/**
+ * Download a report file via signed URL.
+ */
+async function handleDownload(report: ReportAnchor): Promise<void> {
+  if (!report.fileKey) return;
+
+  try {
+    const downloadUrl = await getDownloadUrl(report.fileKey);
+    window.open(downloadUrl, "_blank");
+  } catch (error: unknown) {
+    console.error("Download failed:", error);
+  }
+}
+
+const uploadStepLabel = computed(() => {
+  switch (uploadStep.value) {
+    case "hashing": return "Computing document hash…";
+    case "uploading": return "Uploading file to secure storage…";
+    case "pinning": return "Pinning metadata to IPFS…";
+    case "anchoring": return "Anchoring hash on-chain — please confirm in your wallet…";
+    case "done": return "Report anchored successfully!";
+    case "error": return uploadError.value ?? "An error occurred.";
+    default: return "";
+  }
+});
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function formatTimestamp(timestamp: bigint): string {
+  if (timestamp === 0n) return "—";
+  return new Date(Number(timestamp) * 1000).toLocaleDateString("en-GB", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function truncateHash(hash: string): string {
+  return `${hash.slice(0, 10)}…${hash.slice(-8)}`;
+}
 
 // ── Formatting helpers ─────────────────────────────────────────────────
 
@@ -957,18 +1207,306 @@ function stageBadge(stage: string): {
         </UModal>
       </div>
 
-      <!-- Tab: Reports (placeholder for E06) -->
-      <div v-else-if="activeTab === 'reports'">
+      <!-- Tab: Reports (E06) -->
+      <div v-else-if="activeTab === 'reports'" class="space-y-6">
+
+        <!-- Upload form (E06-01 / E06-02) — owner only -->
+        <UCard v-if="isOwner">
+          <template #header>
+            <div class="flex items-center gap-2">
+              <UIcon name="i-lucide-upload" class="size-5 text-primary-600" />
+              <h3 class="font-semibold">Publish Report</h3>
+            </div>
+          </template>
+
+          <form class="space-y-4" @submit.prevent="handleUploadAndAnchor">
+            <!-- Drag-and-drop zone -->
+            <div
+              class="border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer"
+              :class="isDragOver
+                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
+                : 'border-gray-300 dark:border-gray-600 hover:border-primary-400'"
+              @dragover="handleDragOver"
+              @dragleave="handleDragLeave"
+              @drop.prevent="handleDrop"
+              @click="($refs.fileInput as HTMLInputElement)?.click()"
+            >
+              <input
+                ref="fileInput"
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.json,.xml,.txt"
+                class="hidden"
+                @change="handleFileInput"
+              />
+
+              <div v-if="!reportFile">
+                <UIcon name="i-lucide-cloud-upload" class="size-10 text-muted mx-auto mb-3" />
+                <p class="text-sm font-medium mb-1">Drop a file here or click to browse</p>
+                <p class="text-xs text-muted">PDF, DOCX, XLSX, CSV, JSON, XML — max 50 MB</p>
+              </div>
+
+              <div v-else class="flex items-center justify-center gap-3">
+                <UIcon name="i-lucide-file-check" class="size-8 text-green-rebond-600" />
+                <div class="text-left">
+                  <p class="text-sm font-medium">{{ reportFile.name }}</p>
+                  <p class="text-xs text-muted">{{ formatFileSize(reportFile.size) }}</p>
+                </div>
+                <UButton
+                  icon="i-lucide-x"
+                  variant="ghost"
+                  size="xs"
+                  @click.stop="reportFile = null; computedHash = null"
+                />
+              </div>
+            </div>
+
+            <!-- Hash preview -->
+            <UAlert
+              v-if="computedHash"
+              color="info"
+              variant="subtle"
+              icon="i-lucide-hash"
+              title="Document Hash (keccak256)"
+            >
+              <template #description>
+                <p class="font-mono text-xs break-all mt-1">{{ computedHash }}</p>
+              </template>
+            </UAlert>
+
+            <!-- Metadata fields -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <UFormField label="Report Name" required>
+                <UInput
+                  v-model="reportName"
+                  placeholder="e.g. Annual Report 2025"
+                  icon="i-lucide-file-text"
+                />
+              </UFormField>
+
+              <UFormField label="Report Type" required>
+                <USelect
+                  v-model="reportType"
+                  :items="reportTypeOptions"
+                  icon="i-lucide-tag"
+                />
+              </UFormField>
+
+              <UFormField label="Reporting Period" required>
+                <UInput
+                  v-model="reportingPeriod"
+                  placeholder="e.g. Q1 2026, FY 2025"
+                  icon="i-lucide-calendar"
+                />
+              </UFormField>
+            </div>
+
+            <!-- Upload progress -->
+            <UAlert
+              v-if="uploadStep !== 'idle' && uploadStep !== 'done' && uploadStep !== 'error'"
+              color="info"
+              variant="subtle"
+              icon="i-lucide-loader-2"
+              :title="uploadStepLabel"
+            />
+
+            <UAlert
+              v-if="uploadStep === 'done'"
+              color="success"
+              variant="subtle"
+              icon="i-lucide-check-circle"
+              title="Report anchored on-chain successfully!"
+            />
+
+            <UAlert
+              v-if="uploadStep === 'error' && uploadError"
+              color="error"
+              variant="subtle"
+              icon="i-lucide-alert-circle"
+              :title="uploadError"
+            />
+
+            <div class="flex justify-end">
+              <UButton
+                type="submit"
+                label="Upload & Anchor On-Chain"
+                icon="i-lucide-anchor"
+                :loading="isUploading"
+                :disabled="isUploading || !reportFile || !reportName.trim() || !reportingPeriod.trim()"
+              />
+            </div>
+          </form>
+        </UCard>
+
+        <!-- Report list (E06-04) -->
         <UCard>
-          <div class="flex flex-col items-center justify-center py-12 text-center">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <UIcon name="i-lucide-file-text" class="size-5 text-primary-600" />
+                <h3 class="font-semibold">Published Reports</h3>
+              </div>
+              <div class="flex items-center gap-3">
+                <UBadge
+                  v-if="reports.length > 0"
+                  :label="`${reports.length} report${reports.length > 1 ? 's' : ''}`"
+                  color="primary"
+                  variant="subtle"
+                />
+                <UButton
+                  icon="i-lucide-refresh-cw"
+                  variant="ghost"
+                  size="xs"
+                  :loading="isLoadingReports"
+                  @click="loadReports"
+                />
+              </div>
+            </div>
+          </template>
+
+          <div v-if="isLoadingReports && reports.length === 0" class="flex justify-center py-12">
+            <div class="text-center space-y-3">
+              <UIcon name="i-lucide-loader-2" class="size-6 text-primary-500 animate-spin mx-auto" />
+              <p class="text-sm text-muted">Loading reports from chain…</p>
+            </div>
+          </div>
+
+          <UAlert
+            v-else-if="reportsError"
+            color="error"
+            variant="subtle"
+            icon="i-lucide-alert-circle"
+            :title="reportsError"
+          >
+            <template #actions>
+              <UButton label="Retry" variant="outline" size="sm" @click="loadReports" />
+            </template>
+          </UAlert>
+
+          <div v-else-if="reports.length === 0" class="flex flex-col items-center justify-center py-12 text-center">
             <div class="size-12 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center mb-4">
               <UIcon name="i-lucide-file-text" class="size-6 text-primary-600 dark:text-primary-400" />
             </div>
-            <h3 class="text-lg font-semibold mb-2">Reporting & Documents</h3>
+            <h3 class="text-lg font-semibold mb-2">No Reports Published</h3>
             <p class="text-sm text-muted max-w-md">
-              Publish structured reports and anchor document hashes on-chain for
-              cryptographic integrity verification. Coming in E06.
+              {{ isOwner
+                ? "Upload a report above to anchor its integrity hash on-chain."
+                : "No reports have been published for this bond yet."
+              }}
             </p>
+          </div>
+
+          <div v-else class="space-y-4">
+            <div
+              v-for="report in reports"
+              :key="report.docHash"
+              class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 space-y-3"
+            >
+              <!-- Report header -->
+              <div class="flex items-start justify-between">
+                <div>
+                  <h4 class="font-semibold text-sm">
+                    {{ report.name ?? "Untitled Report" }}
+                  </h4>
+                  <div class="flex items-center gap-2 mt-1">
+                    <UBadge
+                      v-if="report.reportType"
+                      :label="report.reportType"
+                      color="primary"
+                      variant="subtle"
+                      size="xs"
+                    />
+                    <span v-if="report.reportingPeriod" class="text-xs text-muted">
+                      {{ report.reportingPeriod }}
+                    </span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <UButton
+                    v-if="report.fileKey"
+                    icon="i-lucide-download"
+                    variant="soft"
+                    size="xs"
+                    label="Download"
+                    @click="handleDownload(report)"
+                  />
+                  <UButton
+                    v-if="report.fileKey"
+                    icon="i-lucide-shield-check"
+                    variant="soft"
+                    size="xs"
+                    label="Verify"
+                    :loading="verifyingHash === report.docHash"
+                    :disabled="verifyingHash === report.docHash"
+                    @click="handleVerify(report)"
+                  />
+                </div>
+              </div>
+
+              <!-- Anchor details -->
+              <dl class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                <div>
+                  <dt class="text-muted">Anchored</dt>
+                  <dd class="font-medium">{{ formatTimestamp(report.timestamp) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-muted">Document Hash</dt>
+                  <dd class="font-mono">{{ truncateHash(report.docHash) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-muted">Anchored By</dt>
+                  <dd class="font-mono">{{ truncateAddress(report.actor) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-muted">Metadata</dt>
+                  <dd>
+                    <NuxtLink
+                      v-if="report.metadataURI.startsWith('ipfs://')"
+                      :to="`https://gateway.pinata.cloud/ipfs/${report.metadataURI.replace('ipfs://', '')}`"
+                      target="_blank"
+                      class="text-primary-600 hover:underline inline-flex items-center gap-0.5"
+                    >
+                      IPFS <UIcon name="i-lucide-external-link" class="size-3" />
+                    </NuxtLink>
+                    <span v-else class="text-muted">—</span>
+                  </dd>
+                </div>
+              </dl>
+
+              <!-- Verification result (E06-03) -->
+              <UAlert
+                v-if="verificationResults.get(report.docHash)?.verified"
+                color="success"
+                variant="subtle"
+                icon="i-lucide-check-circle"
+                title="✅ Integrity verified"
+              >
+                <template #description>
+                  <p class="text-xs">
+                    The downloaded file's keccak256 hash matches the on-chain anchor.
+                    Anchored on {{ formatTimestamp(verificationResults.get(report.docHash)!.anchorTimestamp ?? 0n) }}
+                    by {{ truncateAddress(verificationResults.get(report.docHash)!.anchorActor ?? '0x0') }}.
+                  </p>
+                </template>
+              </UAlert>
+              <UAlert
+                v-else-if="verificationResults.has(report.docHash) && !verificationResults.get(report.docHash)?.verified"
+                color="warning"
+                variant="subtle"
+                icon="i-lucide-alert-triangle"
+                title="⚠️ Hash mismatch"
+              >
+                <template #description>
+                  <p class="text-xs">
+                    The downloaded file does not match the on-chain anchor hash.
+                    This may indicate the file has been modified.
+                  </p>
+                  <div class="mt-1 font-mono text-xs space-y-0.5">
+                    <p>Expected: {{ truncateHash(report.docHash) }}</p>
+                    <p>Computed: {{ truncateHash(verificationResults.get(report.docHash)!.computedHash) }}</p>
+                  </div>
+                </template>
+              </UAlert>
+            </div>
           </div>
         </UCard>
       </div>

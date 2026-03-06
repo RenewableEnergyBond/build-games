@@ -86,3 +86,55 @@ export interface InvestorInfo {
   /** Token balance (raw 18-decimal bigint). */
   readonly balance: bigint;
 }
+
+/** Anchored report entry — combines on-chain anchor data with metadata. */
+export interface ReportAnchor {
+  /** keccak256 hash of the original document. */
+  readonly docHash: `0x${string}`;
+  /** IPFS metadata URI (e.g. `ipfs://Qm…`). */
+  readonly metadataURI: string;
+  /** Address that anchored the report. */
+  readonly actor: `0x${string}`;
+  /** Anchor timestamp as UNIX seconds (bigint). */
+  readonly timestamp: bigint;
+  /** Human-readable report name (from metadata). */
+  readonly name?: string;
+  /** Report type / category (from metadata). */
+  readonly reportType?: string;
+  /** Reporting period label, e.g. "Q1 2026" (from metadata). */
+  readonly reportingPeriod?: string;
+  /** R2 file key for download (from metadata). */
+  readonly fileKey?: string;
+}
+
+/** Report verification result. */
+export interface VerificationResult {
+  /** Whether the computed hash matches the on-chain anchor. */
+  readonly verified: boolean;
+  /** The docHash stored on-chain (null if anchor not found). */
+  readonly onChainHash: `0x${string}` | null;
+  /** The keccak256 hash computed client-side from the downloaded file. */
+  readonly computedHash: `0x${string}`;
+  /** Anchor timestamp (UNIX seconds). */
+  readonly anchorTimestamp?: bigint;
+  /** Address that anchored the report. */
+  readonly anchorActor?: `0x${string}`;
+}
+
+/** Metadata payload pinned to IPFS for each report anchor. */
+export interface ReportMetadata {
+  /** Human-readable report name. */
+  readonly name: string;
+  /** Report type / category. */
+  readonly reportType: string;
+  /** Bond token contract address. */
+  readonly tokenAddress: string;
+  /** Reporting period label (e.g. "Q1 2026"). */
+  readonly reportingPeriod: string;
+  /** ISO-8601 date when the report was anchored. */
+  readonly anchorDate: string;
+  /** keccak256 hash of the document. */
+  readonly docHash: string;
+  /** R2 file key for retrieval. */
+  readonly fileKey: string;
+}

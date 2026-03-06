@@ -17,6 +17,15 @@ export default defineNuxtConfig({
    * See .env.example for required values.
    */
   runtimeConfig: {
+    /** Cloudflare R2 — server-side only. */
+    r2AccountId: "",
+    r2AccessKeyId: "",
+    r2SecretAccessKey: "",
+    r2BucketName: "rebond-reports",
+
+    /** Pinata IPFS — server-side only. */
+    pinataJwt: "",
+
     public: {
       /** Privy App ID from https://dashboard.privy.io */
       privyAppId: "",

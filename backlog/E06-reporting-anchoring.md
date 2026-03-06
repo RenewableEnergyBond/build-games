@@ -12,11 +12,11 @@ for integrity verification, and make them publicly accessible.
 **So that** the report is stored securely and ready for on-chain anchoring.
 
 **Acceptance criteria**
-- [ ] File picker with drag-and-drop support (PDF, structured data)
-- [ ] File uploaded to Cloudflare R2 via signed upload URL
-- [ ] `keccak256` hash computed client-side via `viem` on the file's `ArrayBuffer`
-- [ ] Hash displayed to the issuer before on-chain submission
-- [ ] File metadata (name, type, size, reporting period) stored alongside the file in R2
+- [x] File picker with drag-and-drop support (PDF, structured data)
+- [x] File uploaded to Cloudflare R2 via signed upload URL
+- [x] `keccak256` hash computed client-side via `viem` on the file's `ArrayBuffer`
+- [x] Hash displayed to the issuer before on-chain submission
+- [x] File metadata (name, type, size, reporting period) stored alongside the file in R2
 
 ---
 
@@ -26,11 +26,11 @@ for integrity verification, and make them publicly accessible.
 **So that** the report's integrity is permanently verifiable.
 
 **Acceptance criteria**
-- [ ] Transaction: `ReportingAnchor.anchorReport(tokenAddress, docHash, metadataURI)` via viem
-- [ ] Metadata URI points to Pinata IPFS CID (name, type, token reference, period)
-- [ ] UI shows tx status: pending → confirmed → anchored
-- [ ] `REPORT_PUBLISHED` lifecycle event recorded automatically
-- [ ] On confirmation, anchor tx hash and timestamp displayed in the report list
+- [x] Transaction: `ReportingAnchor.anchorReport(tokenAddress, docHash, metadataURI)` via viem
+- [x] Metadata URI points to Pinata IPFS CID (name, type, token reference, period)
+- [x] UI shows tx status: pending → confirmed → anchored
+- [x] `REPORT_PUBLISHED` lifecycle event recorded automatically
+- [x] On confirmation, anchor tx hash and timestamp displayed in the report list
 
 ---
 
@@ -40,10 +40,10 @@ for integrity verification, and make them publicly accessible.
 **So that** I have tamper-evidence proof.
 
 **Acceptance criteria**
-- [ ] "Verify" button on the report list
-- [ ] Downloads file → computes `keccak256` client-side → reads on-chain anchor
-- [ ] Displays ✅ "Integrity verified" or ⚠️ "Hash mismatch"
-- [ ] Shows anchor details: tx hash, block number, timestamp, actor address
+- [x] "Verify" button on the report list
+- [x] Downloads file → computes `keccak256` client-side → reads on-chain anchor
+- [x] Displays ✅ "Integrity verified" or ⚠️ "Hash mismatch"
+- [x] Shows anchor details: tx hash, block number, timestamp, actor address
 
 ---
 
@@ -53,10 +53,10 @@ for integrity verification, and make them publicly accessible.
 **So that** I can browse and verify them.
 
 **Acceptance criteria**
-- [ ] Table/list: report name, type, reporting period, anchor date, status
-- [ ] Download button (fetches from R2 — signed URL for authenticated, public for anchored reports)
-- [ ] Verify button (triggers client-side hash check)
-- [ ] Publicly accessible for any bond token (no auth required for on-chain data)
+- [x] Table/list: report name, type, reporting period, anchor date, status
+- [x] Download button (fetches from R2 — signed URL for authenticated, public for anchored reports)
+- [x] Verify button (triggers client-side hash check)
+- [x] Publicly accessible for any bond token (no auth required for on-chain data)
 
 ---
 
@@ -66,6 +66,6 @@ for integrity verification, and make them publicly accessible.
 **So that** the metadata pointer is content-addressed and persistent.
 
 **Acceptance criteria**
-- [ ] JSON metadata: `{ name, type, tokenAddress, reportingPeriod, anchorDate }`
-- [ ] Pinned to Pinata on upload → CID returned
-- [ ] CID stored as `metadataURI` in the on-chain anchor
+- [x] JSON metadata: `{ name, type, tokenAddress, reportingPeriod, anchorDate }`
+- [x] Pinned to Pinata on upload → CID returned
+- [x] CID stored as `metadataURI` in the on-chain anchor
