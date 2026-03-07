@@ -262,9 +262,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, ref } from "vue";
 
-const glitchWords = ['verify.', 'trust.'] as const;
+const glitchWords = ["verify.", "trust."] as const;
 const currentIndex = ref(0);
 const isGlitching = ref(false);
 const glitchWord = computed(() => glitchWords[currentIndex.value]);
