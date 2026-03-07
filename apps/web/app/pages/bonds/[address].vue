@@ -233,7 +233,7 @@ async function handleMint(): Promise<void> {
 
   if (!mintRecipient.value) return;
 
-  const amountStr = mintAmount.value.trim();
+  const amountStr = String(mintAmount.value).trim();
   if (amountStr.length === 0 || Number(amountStr) <= 0) {
     mintAmountError.value = "Please enter a valid positive amount.";
     return;
