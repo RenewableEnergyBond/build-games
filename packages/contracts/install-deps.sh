@@ -4,6 +4,12 @@
 # To add a dependency: add a line below, then run `pnpm install` from the root.
 set -euo pipefail
 
+# Skip if forge is not installed (e.g. CI lint/typecheck jobs).
+if ! command -v forge &> /dev/null; then
+  echo "forge not found — skipping Foundry dependency install."
+  exit 0
+fi
+
 install_if_missing() {
   local name="$1"
   local repo="$2"
