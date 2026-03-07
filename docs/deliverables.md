@@ -51,7 +51,7 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 | Component | Target |
 |---|---|
 | Network | Avalanche Fuji testnet |
-| Frontend | Vercel preview deployment (auto-deployed from `main`) |
+| Frontend | Cloudflare Pages deployment (auto-deployed from `main`) |
 | Contracts | Verified on Snowtrace (Fuji) |
 | Seed data | ≥ 1 bond with whitelist, minted tokens, published reports, full lifecycle timeline |
 

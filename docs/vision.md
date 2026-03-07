@@ -109,7 +109,7 @@ Connect wallet → Deploy bond → Whitelist investors → Mint tokens
 → Publish reports → Record lifecycle events → Public bond page
 ```
 
-Contracts deploy to **Avalanche Fuji testnet**. The frontend is deployed on Vercel.
+Contracts deploy to **Avalanche Fuji testnet**. The frontend is deployed on Cloudflare Pages.
 
 See [deliverables.md](deliverables.md) for KPIs and demo requirements.
 

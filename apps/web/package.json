@@ -7,7 +7,9 @@
     "dev": "nuxt dev",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "deploy": "wrangler pages deploy",
+    "deploy:preview": "wrangler pages deploy --branch preview"
   },
   "dependencies": {
     "@fontsource-variable/roboto-slab": "^5.2.8",
@@ -28,6 +30,7 @@
     "typescript": "^5.9.3",
     "vitest": "^4.0.18",
     "vue": "^3.5.29",
-    "vue-tsc": "^3.2.4"
+    "vue-tsc": "^3.2.4",
+    "wrangler": "^4.71.0"
   }
 }

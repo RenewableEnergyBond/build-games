@@ -12,7 +12,7 @@
 | File storage | Cloudflare R2 (private, documents never on-chain) |
 | IPFS metadata | Pinata |
 | Indexing | Envio (on-chain event indexer) |
-| CI/CD | GitHub Actions + Vercel |
+| CI/CD | GitHub Actions + Cloudflare Pages |
 | Linting | Biome |
 
 ---

@@ -12,6 +12,10 @@ export default defineNuxtConfig({
     "/": { prerender: true },
   },
 
+  nitro: {
+    preset: "cloudflare-pages",
+  },
+
   /**
    * Runtime configuration — populated from environment variables.
    * See .env.example for required values.
