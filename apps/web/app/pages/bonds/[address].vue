@@ -495,14 +495,20 @@ const isLoadingEvents = ref(false);
 const eventsError = ref<string | null>(null);
 
 // Record event form
-const newEventType = ref(LIFECYCLE_EVENT_TYPE.COUPON_SCHEDULED);
+type ManualEventTypeValue =
+  | typeof LIFECYCLE_EVENT_TYPE.COUPON_SCHEDULED
+  | typeof LIFECYCLE_EVENT_TYPE.PAYMENT_CONFIRMED
+  | typeof LIFECYCLE_EVENT_TYPE.MATURITY_REACHED;
+
+const newEventType = ref<ManualEventTypeValue>(LIFECYCLE_EVENT_TYPE.COUPON_SCHEDULED);
 const newEventDocHash = ref("");
 const newEventDetails = ref("");
 const newEventDate = ref("");
 
 /** Whether the selected event type should show a date picker. */
 const eventTypeDateConfig = computed(() => {
-  switch (newEventType.value) {
+  const eventType: number = newEventType.value;
+  switch (eventType) {
     case LIFECYCLE_EVENT_TYPE.COUPON_SCHEDULED:
       return { show: true, label: "Coupon Date", required: true, placeholder: "Payment due date" };
     case LIFECYCLE_EVENT_TYPE.PAYMENT_CONFIRMED:
@@ -559,7 +565,7 @@ function isNonZeroHash(hash: string): boolean {
 function parseEventDetails(details: string): { eventDate: string | null; text: string } {
   const match = details.match(/^\[(\d{4}-\d{2}-\d{2})\]\s*(.*)$/);
   if (match) {
-    return { eventDate: match[1], text: match[2] };
+    return { eventDate: match[1] ?? null, text: match[2] ?? "" };
   }
   return { eventDate: null, text: details };
 }
@@ -988,6 +994,7 @@ function stageBadge(stage: string): {
               </span>
             </div>
             <UProgress
+              v-if="supplyProgress > 0"
               :value="supplyProgress"
               color="primary"
               size="md"
