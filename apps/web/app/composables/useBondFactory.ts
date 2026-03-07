@@ -253,6 +253,55 @@ export function useBondFactory() {
   }
 
   /**
+   * Fetch the total number of bonds deployed via BondFactory.
+   */
+  async function fetchBondCount(): Promise<number> {
+    const publicClient = getPublicClient();
+    const factoryAddress = getFactoryAddress();
+
+    const count = await publicClient.readContract({
+      address: factoryAddress,
+      abi: bondFactoryAbi,
+      functionName: "getBondCount",
+    });
+
+    return Number(count as bigint);
+  }
+
+  /**
+   * Fetch the bond address at a given index in the global registry.
+   */
+  async function fetchBondAtIndex(index: number): Promise<`0x${string}`> {
+    const publicClient = getPublicClient();
+    const factoryAddress = getFactoryAddress();
+
+    const address = await publicClient.readContract({
+      address: factoryAddress,
+      abi: bondFactoryAbi,
+      functionName: "getBondAtIndex",
+      args: [BigInt(index)],
+    });
+
+    return address as `0x${string}`;
+  }
+
+  /**
+   * Fetch summaries for ALL bonds deployed via BondFactory (public discovery).
+   *
+   * Reads the global bond count, resolves all addresses, then batch-fetches summaries.
+   * Used by the public bond discovery page (E08-04).
+   */
+  async function fetchAllBondSummaries(): Promise<BondSummary[]> {
+    const count = await fetchBondCount();
+    if (count === 0) return [];
+
+    const indices = Array.from({ length: count }, (_, index) => index);
+    const addresses = await Promise.all(indices.map((index) => fetchBondAtIndex(index)));
+    const summaries = await Promise.all(addresses.map((address) => fetchBondSummary(address)));
+    return summaries;
+  }
+
+  /**
    * Reset deployment state (for navigating away or starting a new deployment).
    */
   function resetDeployState(): void {
@@ -271,6 +320,8 @@ export function useBondFactory() {
     fetchIssuerBonds,
     fetchBondSummary,
     fetchAllIssuerBondSummaries,
+    fetchAllBondSummaries,
+    fetchBondCount,
 
     // Reactive state
     transactionStatus: readonly(transactionStatus),

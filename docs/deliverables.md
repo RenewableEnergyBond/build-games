@@ -20,7 +20,7 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 - [x] Investor whitelist management (add/remove addresses)
 - [x] Token minting to whitelisted investors
 - [x] Report publishing with on-chain integrity anchor
-- [ ] Public bond page: token info, reporting, lifecycle timeline (no auth required)
+- [x] Public bond page: token info, reporting, lifecycle timeline (no auth required)
 
 ---
 

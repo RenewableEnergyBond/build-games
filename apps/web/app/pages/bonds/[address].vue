@@ -1,17 +1,21 @@
 <!--
-  BondManagementPage — Individual bond management with tabbed interface (E04-05).
+  BondPage — Public bond detail page with management features for the owner.
 
-  Tabs:
+  Publicly accessible (E08-01) — no authentication required.
+  Tabs visible to everyone:
     1. Overview — token info, bond terms, contract address, Snowtrace link
-    2. Investors — whitelist management (placeholder for E05)
-    3. Reports — reporting publication (placeholder for E06)
-    4. Timeline — lifecycle events (placeholder for E07)
+    2. Reports — published reports with integrity verification (E08-02)
+    3. Timeline — lifecycle events chronology (E08-03)
+  Owner-only tab:
+    4. Investors — whitelist management (E05)
+
+  Owner (issuer) sees additional write controls in all tabs.
+  Lifecycle stage badge (E08-05) in the header.
 
   Design direction: Institutional Fintech
     - Clean header with bond identity and stage badge
-    - Tabbed layout for different management concerns
+    - Tabbed layout for different concerns
     - Snowtrace link for contract verification
-    - Only accessible by the bond owner (issuer)
 -->
 <script setup lang="ts">
 import { CHAIN_CONFIG, LIFECYCLE_EVENT_TYPE } from "@rebond/shared";
@@ -24,13 +28,9 @@ import type {
 } from "@rebond/shared";
 import { formatUnits, parseUnits } from "viem";
 
-definePageMeta({
-  middleware: "auth",
-});
-
 const route = useRoute();
 const { fetchBondSummary } = useBondFactory();
-const { walletAddress } = useAuth();
+const { walletAddress, isAuthenticated } = useAuth();
 const { network } = useSharedAddresses();
 const {
   whitelistAddress,
@@ -105,12 +105,20 @@ onMounted(() => {
 
 const activeTab = ref("overview");
 
-const tabItems = [
-  { label: "Overview", value: "overview", icon: "i-lucide-info" },
-  { label: "Investors", value: "investors", icon: "i-lucide-users" },
-  { label: "Reports", value: "reports", icon: "i-lucide-file-text" },
-  { label: "Timeline", value: "timeline", icon: "i-lucide-clock" },
-];
+const tabItems = computed(() => {
+  const publicTabs = [
+    { label: "Overview", value: "overview", icon: "i-lucide-info" },
+    { label: "Reports", value: "reports", icon: "i-lucide-file-text" },
+    { label: "Timeline", value: "timeline", icon: "i-lucide-clock" },
+  ];
+
+  if (isOwner.value) {
+    // Insert Investors tab after Overview for the bond owner
+    publicTabs.splice(1, 0, { label: "Investors", value: "investors", icon: "i-lucide-users" });
+  }
+
+  return publicTabs;
+});
 
 // ── Investors tab state ────────────────────────────────────────────────
 
@@ -735,7 +743,7 @@ function stageBadge(stage: string): {
       class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors mb-6"
     >
       <UIcon name="i-lucide-arrow-left" class="size-4" />
-      Back to My Bonds
+      Back to Bonds
     </NuxtLink>
 
     <!-- Loading -->
@@ -759,19 +767,18 @@ function stageBadge(stage: string): {
       </template>
     </UAlert>
 
-    <!-- Not owner warning -->
+    <!-- Read-only notice for non-owners -->
     <UAlert
-      v-else-if="bond && !isOwner"
-      icon="i-lucide-shield-alert"
-      color="warning"
+      v-else-if="bond && !isOwner && isAuthenticated"
+      icon="i-lucide-eye"
+      color="info"
       variant="subtle"
-      title="You are not the owner of this bond"
+      title="Viewing in read-only mode"
       class="mb-6"
     >
       <template #description>
         <p class="text-sm">
-          Only the bond owner ({{ truncateAddress(bond.owner) }}) can perform management actions.
-          You can view the bond data in read-only mode.
+          This bond is managed by {{ truncateAddress(bond.owner) }}.
         </p>
       </template>
     </UAlert>

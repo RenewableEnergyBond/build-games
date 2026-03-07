@@ -63,10 +63,11 @@
             <UIcon name="i-lucide-arrow-right" class="size-4" />
           </NuxtLink>
           <NuxtLink
-            to="#features"
+            to="/bonds"
             class="inline-flex items-center gap-2 rounded-full border border-rebond-600 hover:border-rebond-400 text-rebond-100 hover:text-white px-7 py-3.5 text-sm transition-colors"
           >
-            See capabilities
+            Explore bonds
+            <UIcon name="i-lucide-landmark" class="size-4" />
           </NuxtLink>
         </div>
       </div>

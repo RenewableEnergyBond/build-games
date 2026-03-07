@@ -1,46 +1,74 @@
 <!--
-  BondDashboard — Issuer's bond listing page (E04-04).
+  BondDiscoveryPage — Public bond listing page (E08-04).
 
-  Displays a card grid of all bonds deployed by the connected issuer.
-  Data sourced from BondFactory registry (on-chain via useBondFactory).
+  Displays a card grid of all bonds deployed via BondFactory.
+  Accessible without authentication — data sourced from on-chain registry.
+  Authenticated issuers see a "My Bonds" filter toggle and a "Create bond" CTA.
 
   Design direction: Institutional Fintech
-    - Clean card grid with bond name, symbol, supply, stage, last activity
-    - Link to individual bond management page
-    - CTA to create a new bond
-    - Only shows bonds where connected wallet is the owner
+    - Clean card grid with bond name, symbol, supply, stage, issuer
+    - Lifecycle stage badge on each card (E08-05)
+    - Search/filter by name, symbol, or issuer address
+    - Click to navigate to individual bond page (/bonds/:address)
 -->
 <script setup lang="ts">
 import { CHAIN_CONFIG } from "@rebond/shared";
 import type { BondSummary } from "@rebond/shared";
 import { formatUnits } from "viem";
 
-definePageMeta({
-  middleware: "auth",
-});
-
-const { walletAddress } = useAuth();
-const { fetchAllIssuerBondSummaries } = useBondFactory();
+const { walletAddress, isAuthenticated } = useAuth();
+const { fetchAllBondSummaries } = useBondFactory();
 const { network } = useSharedAddresses();
 
 const chainConfig = computed(() => CHAIN_CONFIG[network]);
 
-const bonds = ref<BondSummary[]>([]);
+const allBonds = ref<BondSummary[]>([]);
 const isLoading = ref(true);
 const loadError = ref<string | null>(null);
 
+/** When true, only show bonds owned by the connected issuer. */
+const showMyBondsOnly = ref(false);
+
+/** Search query for filtering bonds. */
+const searchQuery = ref("");
+
 /**
- * Load all bonds for the connected issuer from on-chain registry.
+ * Filtered bond list: applies search + optional "My Bonds" filter.
+ */
+const filteredBonds = computed(() => {
+  let result = allBonds.value;
+
+  // "My Bonds" filter — only when authenticated
+  if (showMyBondsOnly.value && walletAddress.value) {
+    result = result.filter(
+      (bond) => bond.owner.toLowerCase() === walletAddress.value?.toLowerCase(),
+    );
+  }
+
+  // Search filter — match name, symbol, or issuer address
+  const query = searchQuery.value.trim().toLowerCase();
+  if (query.length > 0) {
+    result = result.filter(
+      (bond) =>
+        bond.name.toLowerCase().includes(query) ||
+        bond.symbol.toLowerCase().includes(query) ||
+        bond.owner.toLowerCase().includes(query) ||
+        bond.tokenAddress.toLowerCase().includes(query),
+    );
+  }
+
+  return result;
+});
+
+/**
+ * Load all bonds from on-chain registry.
  */
 async function loadBonds(): Promise<void> {
-  const address = walletAddress.value;
-  if (!address) return;
-
   isLoading.value = true;
   loadError.value = null;
 
   try {
-    bonds.value = await fetchAllIssuerBondSummaries(address as `0x${string}`);
+    allBonds.value = await fetchAllBondSummaries();
   } catch (error: unknown) {
     loadError.value = error instanceof Error ? error.message : "Failed to load bonds.";
   } finally {
@@ -60,7 +88,7 @@ function formatSupply(value: bigint): string {
 }
 
 /**
- * Stage badge configuration.
+ * Stage badge configuration (E08-05).
  */
 function stageBadge(stage: string): {
   label: string;
@@ -97,19 +125,25 @@ function formatCouponRate(basisPoints: bigint): string {
 function truncateAddress(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
+
+/** Check if a bond is owned by the connected wallet. */
+function isOwnBond(bond: BondSummary): boolean {
+  if (!walletAddress.value) return false;
+  return bond.owner.toLowerCase() === walletAddress.value.toLowerCase();
+}
 </script>
 
 <template>
   <div class="mx-auto max-w-5xl px-4 py-10">
     <!-- Page header -->
-    <div class="flex items-center justify-between mb-8">
+    <div class="flex items-start justify-between mb-8 gap-4">
       <div>
-        <h1 class="text-3xl font-bold tracking-tight">My Bonds</h1>
+        <h1 class="text-3xl font-bold tracking-tight">Bonds</h1>
         <p class="mt-1 text-muted">
-          Manage your tokenised bond issuances on {{ chainConfig.name }}.
+          Explore tokenised bonds deployed on {{ chainConfig.name }}.
         </p>
       </div>
-      <NuxtLink to="/bonds/create">
+      <NuxtLink v-if="isAuthenticated" to="/bonds/create">
         <UButton
           label="Create bond"
           icon="i-lucide-plus"
@@ -119,11 +153,31 @@ function truncateAddress(address: string): string {
       </NuxtLink>
     </div>
 
+    <!-- Search & filter bar -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+      <UInput
+        v-model="searchQuery"
+        placeholder="Search by name, symbol, or address…"
+        icon="i-lucide-search"
+        class="flex-1"
+        size="md"
+      />
+      <UButton
+        v-if="isAuthenticated"
+        :label="showMyBondsOnly ? 'Show all bonds' : 'My bonds only'"
+        :icon="showMyBondsOnly ? 'i-lucide-globe' : 'i-lucide-user'"
+        :variant="showMyBondsOnly ? 'solid' : 'outline'"
+        :color="showMyBondsOnly ? 'primary' : 'neutral'"
+        size="md"
+        @click="showMyBondsOnly = !showMyBondsOnly"
+      />
+    </div>
+
     <!-- Loading state -->
     <div v-if="isLoading" class="flex items-center justify-center py-20">
       <div class="text-center space-y-3">
         <UIcon name="i-lucide-loader-2" class="size-8 text-primary-500 animate-spin mx-auto" />
-        <p class="text-sm text-muted">Loading your bonds from the blockchain…</p>
+        <p class="text-sm text-muted">Loading bonds from the blockchain…</p>
       </div>
     </div>
 
@@ -141,20 +195,19 @@ function truncateAddress(address: string): string {
       </template>
     </UAlert>
 
-    <!-- Empty state -->
+    <!-- Empty state — no bonds at all -->
     <div
-      v-else-if="bonds.length === 0"
+      v-else-if="allBonds.length === 0"
       class="flex flex-col items-center justify-center py-20 text-center"
     >
       <div class="size-16 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center mb-4">
         <UIcon name="i-lucide-landmark" class="size-8 text-primary-600 dark:text-primary-400" />
       </div>
-      <h2 class="text-xl font-semibold mb-2">No bonds yet</h2>
+      <h2 class="text-xl font-semibold mb-2">No bonds deployed yet</h2>
       <p class="text-muted max-w-sm mb-6">
-        Deploy your first tokenised bond on {{ chainConfig.name }}. Configure token parameters,
-        define bond terms, and go live in minutes.
+        Be the first to deploy a tokenised bond on {{ chainConfig.name }}.
       </p>
-      <NuxtLink to="/bonds/create">
+      <NuxtLink v-if="isAuthenticated" to="/bonds/create">
         <UButton
           label="Create your first bond"
           icon="i-lucide-plus"
@@ -164,67 +217,95 @@ function truncateAddress(address: string): string {
       </NuxtLink>
     </div>
 
+    <!-- Empty state — search/filter returned nothing -->
+    <div
+      v-else-if="filteredBonds.length === 0"
+      class="flex flex-col items-center justify-center py-16 text-center"
+    >
+      <UIcon name="i-lucide-search-x" class="size-10 text-muted mb-3" />
+      <h3 class="text-lg font-semibold mb-1">No bonds match your criteria</h3>
+      <p class="text-sm text-muted max-w-sm">
+        Try adjusting your search or removing the "My bonds" filter.
+      </p>
+    </div>
+
     <!-- Bond cards grid -->
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      <NuxtLink
-        v-for="bond in bonds"
-        :key="bond.tokenAddress"
-        :to="`/bonds/${bond.tokenAddress}`"
-        class="group"
-      >
-        <UCard class="h-full transition-shadow hover:shadow-lg hover:ring-1 hover:ring-primary-300 dark:hover:ring-primary-700">
-          <template #header>
-            <div class="flex items-start justify-between">
-              <div class="min-w-0">
-                <h3 class="font-semibold truncate group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                  {{ bond.name }}
-                </h3>
-                <p class="text-sm font-mono text-muted">{{ bond.symbol }}</p>
-              </div>
-              <UBadge
-                :label="stageBadge(bond.stage).label"
-                :color="stageBadge(bond.stage).color"
-                :icon="stageBadge(bond.stage).icon"
-                variant="subtle"
-                size="sm"
-              />
-            </div>
-          </template>
+    <div v-else>
+      <p class="text-xs text-muted mb-4">
+        {{ filteredBonds.length }} bond{{ filteredBonds.length > 1 ? "s" : "" }}
+        <template v-if="showMyBondsOnly"> · filtered to your issuances</template>
+      </p>
 
-          <dl class="space-y-2 text-sm">
-            <div class="flex justify-between">
-              <dt class="text-muted">Nominal</dt>
-              <dd class="font-medium">{{ formatNominalValue(bond.metadata.nominalValue) }}</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-muted">Coupon</dt>
-              <dd class="font-medium">{{ formatCouponRate(bond.metadata.couponRate) }}</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-muted">Supply</dt>
-              <dd class="font-medium">{{ formatSupply(bond.totalSupply) }} / {{ formatSupply(bond.maxSupply) }}</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-muted">Contract</dt>
-              <dd class="font-mono text-xs">{{ truncateAddress(bond.tokenAddress) }}</dd>
-            </div>
-          </dl>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <NuxtLink
+          v-for="bond in filteredBonds"
+          :key="bond.tokenAddress"
+          :to="`/bonds/${bond.tokenAddress}`"
+          class="group"
+        >
+          <UCard class="h-full transition-shadow hover:shadow-lg hover:ring-1 hover:ring-primary-300 dark:hover:ring-primary-700">
+            <template #header>
+              <div class="flex items-start justify-between">
+                <div class="min-w-0">
+                  <h3 class="font-semibold truncate group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                    {{ bond.name }}
+                  </h3>
+                  <p class="text-sm font-mono text-muted">{{ bond.symbol }}</p>
+                </div>
+                <UBadge
+                  :label="stageBadge(bond.stage).label"
+                  :color="stageBadge(bond.stage).color"
+                  :icon="stageBadge(bond.stage).icon"
+                  variant="subtle"
+                  size="sm"
+                />
+              </div>
+            </template>
 
-          <template #footer>
-            <div class="flex items-center justify-between text-xs text-muted">
-              <div class="flex items-center gap-1">
-                <UIcon name="i-lucide-link" class="size-3" />
-                <span>{{ chainConfig.name }}</span>
+            <dl class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <dt class="text-muted">Nominal</dt>
+                <dd class="font-medium">{{ formatNominalValue(bond.metadata.nominalValue) }}</dd>
               </div>
-              <div v-if="bond.paused" class="flex items-center gap-1 text-amber-600">
-                <UIcon name="i-lucide-pause-circle" class="size-3" />
-                <span>Paused</span>
+              <div class="flex justify-between">
+                <dt class="text-muted">Coupon</dt>
+                <dd class="font-medium">{{ formatCouponRate(bond.metadata.couponRate) }}</dd>
               </div>
-              <UIcon v-else name="i-lucide-arrow-right" class="size-4 text-primary-400 group-hover:translate-x-0.5 transition-transform" />
-            </div>
-          </template>
-        </UCard>
-      </NuxtLink>
+              <div class="flex justify-between">
+                <dt class="text-muted">Supply</dt>
+                <dd class="font-medium">{{ formatSupply(bond.totalSupply) }} / {{ formatSupply(bond.maxSupply) }}</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="text-muted">Issuer</dt>
+                <dd class="font-mono text-xs">{{ truncateAddress(bond.owner) }}</dd>
+              </div>
+            </dl>
+
+            <template #footer>
+              <div class="flex items-center justify-between text-xs text-muted">
+                <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1">
+                    <UIcon name="i-lucide-link" class="size-3" />
+                    <span>{{ chainConfig.name }}</span>
+                  </div>
+                  <UBadge
+                    v-if="isOwnBond(bond)"
+                    label="You"
+                    color="primary"
+                    variant="subtle"
+                    size="xs"
+                  />
+                </div>
+                <div v-if="bond.paused" class="flex items-center gap-1 text-amber-600">
+                  <UIcon name="i-lucide-pause-circle" class="size-3" />
+                  <span>Paused</span>
+                </div>
+                <UIcon v-else name="i-lucide-arrow-right" class="size-4 text-primary-400 group-hover:translate-x-0.5 transition-transform" />
+              </div>
+            </template>
+          </UCard>
+        </NuxtLink>
+      </div>
     </div>
   </div>
 </template>

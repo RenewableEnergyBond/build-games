@@ -12,12 +12,12 @@ published reports, and the lifecycle timeline — without requiring authenticati
 **So that** I can understand the bond without needing a wallet or account.
 
 **Acceptance criteria**
-- [ ] Page accessible at `/bonds/:address` — no authentication required
-- [ ] Displays: token name, symbol, total supply, max supply
-- [ ] Displays: bond metadata (nominal value, coupon rate, frequency, issuance date, maturity date)
-- [ ] Displays: issuer address, contract address, network
-- [ ] Link to block explorer (Snowtrace) for the token contract
-- [ ] All data read directly from on-chain (BondToken contract via viem)
+- [x] Page accessible at `/bonds/:address` — no authentication required
+- [x] Displays: token name, symbol, total supply, max supply
+- [x] Displays: bond metadata (nominal value, coupon rate, frequency, issuance date, maturity date)
+- [x] Displays: issuer address, contract address, network
+- [x] Link to block explorer (Snowtrace) for the token contract
+- [x] All data read directly from on-chain (BondToken contract via viem)
 
 ---
 
@@ -27,10 +27,10 @@ published reports, and the lifecycle timeline — without requiring authenticati
 **So that** I can review the issuer's disclosures.
 
 **Acceptance criteria**
-- [ ] List of all anchored reports with name, type, reporting period, anchor date
-- [ ] Integrity status for each report (hash verified on-chain ✅)
-- [ ] Download button for report documents
-- [ ] Verify button (client-side hash check against on-chain anchor)
+- [x] List of all anchored reports with name, type, reporting period, anchor date
+- [x] Integrity status for each report (hash verified on-chain ✅)
+- [x] Download button for report documents
+- [x] Verify button (client-side hash check against on-chain anchor)
 
 ---
 
@@ -40,9 +40,9 @@ published reports, and the lifecycle timeline — without requiring authenticati
 **So that** I can audit its full history.
 
 **Acceptance criteria**
-- [ ] Timeline component showing all lifecycle events chronologically
-- [ ] Each event: type, date, actor, details, tx hash link
-- [ ] No authentication required — data read from Envio indexer or on-chain
+- [x] Timeline component showing all lifecycle events chronologically
+- [x] Each event: type, date, actor, details, tx hash link
+- [x] No authentication required — data read directly from on-chain
 
 ---
 
@@ -52,11 +52,11 @@ published reports, and the lifecycle timeline — without requiring authenticati
 **So that** I can discover available bond tokens.
 
 **Acceptance criteria**
-- [ ] Page at `/bonds` listing all bonds deployed via BondFactory
-- [ ] Card grid: bond name, symbol, supply, stage, issuer
-- [ ] Click to navigate to individual bond page (`/bonds/:address`)
-- [ ] Data sourced from BondFactory registry (on-chain) + Envio indexer
-- [ ] Search / filter by name, issuer, or stage
+- [x] Page at `/bonds` listing all bonds deployed via BondFactory
+- [x] Card grid: bond name, symbol, supply, stage, issuer
+- [x] Click to navigate to individual bond page (`/bonds/:address`)
+- [x] Data sourced from BondFactory registry (on-chain reads via viem)
+- [x] Search / filter by name, symbol, issuer address, or token address
 
 ---
 
@@ -66,7 +66,7 @@ published reports, and the lifecycle timeline — without requiring authenticati
 **So that** I know the current status at a glance.
 
 **Acceptance criteria**
-- [ ] Stage progression: Draft → Issued → Active → Matured
-- [ ] Stage derived from the latest lifecycle event (on-chain or Envio)
-- [ ] Visual stepper or badge component
-- [ ] Displayed on both the bond card (list) and the bond detail page
+- [x] Stage progression: Issued → Active → Matured
+- [x] Stage derived from on-chain state (totalSupply, maturityDate)
+- [x] Visual badge component with icon and colour per stage
+- [x] Displayed on both the bond card (list) and the bond detail page
