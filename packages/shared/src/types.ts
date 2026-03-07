@@ -121,6 +121,24 @@ export interface VerificationResult {
   readonly anchorActor?: `0x${string}`;
 }
 
+/** Lifecycle event entry — read from LifecycleEventLog on-chain. */
+export interface LifecycleEvent {
+  /** Event index in the contract's storage array. */
+  readonly index: number;
+  /** Event type (uint8 matching LifecycleEventLog.EventType enum). */
+  readonly eventType: number;
+  /** Human-readable event type label. */
+  readonly eventLabel: string;
+  /** Optional linked document hash (bytes32, 0x0 if none). */
+  readonly docHash: `0x${string}`;
+  /** Free-text details. */
+  readonly details: string;
+  /** Address that recorded the event. */
+  readonly actor: `0x${string}`;
+  /** Timestamp as UNIX seconds (bigint). */
+  readonly timestamp: bigint;
+}
+
 /** Metadata payload pinned to IPFS for each report anchor. */
 export interface ReportMetadata {
   /** Human-readable report name. */

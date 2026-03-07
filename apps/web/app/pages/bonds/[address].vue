@@ -14,8 +14,14 @@
     - Only accessible by the bond owner (issuer)
 -->
 <script setup lang="ts">
-import { CHAIN_CONFIG } from "@rebond/shared";
-import type { BondSummary, InvestorInfo, ReportAnchor, VerificationResult } from "@rebond/shared";
+import { CHAIN_CONFIG, LIFECYCLE_EVENT_TYPE } from "@rebond/shared";
+import type {
+  BondSummary,
+  InvestorInfo,
+  LifecycleEvent,
+  ReportAnchor,
+  VerificationResult,
+} from "@rebond/shared";
 import { formatUnits, parseUnits } from "viem";
 
 definePageMeta({
@@ -57,6 +63,15 @@ const {
   transactionHash: reportTxHash,
   resetTransactionState: resetReportTxState,
 } = useReportingAnchor();
+
+const {
+  recordEvent: submitLifecycleEvent,
+  fetchEvents,
+  transactionStatus: timelineTxStatus,
+  transactionError: timelineTxError,
+  transactionHash: timelineTxHash,
+  resetTransactionState: resetTimelineTxState,
+} = useLifecycleEvents();
 
 const bond = ref<BondSummary | null>(null);
 const isLoading = ref(true);
@@ -270,6 +285,9 @@ watch(activeTab, (tab) => {
   if (tab === "reports" && reports.value.length === 0 && !isLoadingReports.value) {
     loadReports();
   }
+  if (tab === "timeline" && lifecycleEvents.value.length === 0 && !isLoadingEvents.value) {
+    loadEvents();
+  }
 });
 
 // ── Reports tab state (E06) ────────────────────────────────────────────
@@ -285,7 +303,9 @@ const reportType = ref("Annual Report");
 const reportingPeriod = ref("");
 const computedHash = ref<`0x${string}` | null>(null);
 const isUploading = ref(false);
-const uploadStep = ref<"idle" | "hashing" | "uploading" | "pinning" | "anchoring" | "done" | "error">("idle");
+const uploadStep = ref<
+  "idle" | "hashing" | "uploading" | "pinning" | "anchoring" | "done" | "error"
+>("idle");
 const uploadError = ref<string | null>(null);
 
 // Drag-and-drop state
@@ -441,11 +461,7 @@ async function handleVerify(report: ReportAnchor): Promise<void> {
   verifyingHash.value = report.docHash;
 
   try {
-    const result = await downloadAndVerify(
-      tokenAddress.value,
-      report.docHash,
-      report.fileKey,
-    );
+    const result = await downloadAndVerify(tokenAddress.value, report.docHash, report.fileKey);
     verificationResults.value.set(report.docHash, result);
   } catch (error: unknown) {
     verificationResults.value.set(report.docHash, {
@@ -472,15 +488,157 @@ async function handleDownload(report: ReportAnchor): Promise<void> {
   }
 }
 
+// ── Timeline tab state (E07) ────────────────────────────────────────
+
+const lifecycleEvents = ref<LifecycleEvent[]>([]);
+const isLoadingEvents = ref(false);
+const eventsError = ref<string | null>(null);
+
+// Record event form
+const newEventType = ref(LIFECYCLE_EVENT_TYPE.COUPON_SCHEDULED);
+const newEventDocHash = ref("");
+const newEventDetails = ref("");
+const newEventDate = ref("");
+
+/** Whether the selected event type should show a date picker. */
+const eventTypeDateConfig = computed(() => {
+  switch (newEventType.value) {
+    case LIFECYCLE_EVENT_TYPE.COUPON_SCHEDULED:
+      return { show: true, label: "Coupon Date", required: true, placeholder: "Payment due date" };
+    case LIFECYCLE_EVENT_TYPE.PAYMENT_CONFIRMED:
+      return {
+        show: true,
+        label: "Payment Date",
+        required: false,
+        placeholder: "Date payment was made",
+      };
+    default:
+      return { show: false, label: "", required: false, placeholder: "" };
+  }
+});
+
+// Event detail modal
+const showEventDetail = ref(false);
+const selectedEvent = ref<LifecycleEvent | null>(null);
+
+/** Manual event types available in the form (auto events excluded). */
+const manualEventTypes = [
+  { label: "Coupon Scheduled", value: LIFECYCLE_EVENT_TYPE.COUPON_SCHEDULED },
+  { label: "Payment Confirmed", value: LIFECYCLE_EVENT_TYPE.PAYMENT_CONFIRMED },
+  { label: "Maturity Reached", value: LIFECYCLE_EVENT_TYPE.MATURITY_REACHED },
+];
+
+/** Icon mapping for event types. */
+const eventTypeConfig: Record<number, { icon: string; color: string }> = {
+  [LIFECYCLE_EVENT_TYPE.ISSUANCE_COMPLETED]: { icon: "i-lucide-rocket", color: "success" },
+  [LIFECYCLE_EVENT_TYPE.REPORT_PUBLISHED]: { icon: "i-lucide-file-text", color: "info" },
+  [LIFECYCLE_EVENT_TYPE.COUPON_SCHEDULED]: { icon: "i-lucide-calendar", color: "warning" },
+  [LIFECYCLE_EVENT_TYPE.PAYMENT_CONFIRMED]: { icon: "i-lucide-circle-check", color: "success" },
+  [LIFECYCLE_EVENT_TYPE.MATURITY_REACHED]: { icon: "i-lucide-flag", color: "primary" },
+};
+
+function getEventIcon(eventType: number): string {
+  return eventTypeConfig[eventType]?.icon ?? "i-lucide-circle-dot";
+}
+
+function getEventColor(eventType: number): string {
+  return eventTypeConfig[eventType]?.color ?? "neutral";
+}
+
+/** Check if a bytes32 hash is non-zero. */
+function isNonZeroHash(hash: string): boolean {
+  return (
+    hash !== "0x0000000000000000000000000000000000000000000000000000000000000000" && hash !== "0x"
+  );
+}
+
+/**
+ * Parse event details string to extract an optional [YYYY-MM-DD] date prefix.
+ * Returns the event date (if any) and the remaining text.
+ */
+function parseEventDetails(details: string): { eventDate: string | null; text: string } {
+  const match = details.match(/^\[(\d{4}-\d{2}-\d{2})\]\s*(.*)$/);
+  if (match) {
+    return { eventDate: match[1], text: match[2] };
+  }
+  return { eventDate: null, text: details };
+}
+
+/** Format a YYYY-MM-DD date string to a human-readable locale date. */
+function formatEventDate(dateString: string): string {
+  const date = new Date(`${dateString}T00:00:00`);
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+/**
+ * Load lifecycle events from on-chain.
+ */
+async function loadEvents(): Promise<void> {
+  isLoadingEvents.value = true;
+  eventsError.value = null;
+
+  try {
+    lifecycleEvents.value = await fetchEvents(tokenAddress.value);
+  } catch (error: unknown) {
+    eventsError.value = error instanceof Error ? error.message : "Failed to load lifecycle events.";
+  } finally {
+    isLoadingEvents.value = false;
+  }
+}
+
+/**
+ * Handle recording a new lifecycle event.
+ */
+async function handleRecordEvent(): Promise<void> {
+  // Validate required date for event types that need one
+  if (eventTypeDateConfig.value.required && !newEventDate.value) {
+    return;
+  }
+
+  // Compose details string: prepend date as [YYYY-MM-DD] if provided
+  const datePart = newEventDate.value ? `[${newEventDate.value}]` : "";
+  const textPart = newEventDetails.value.trim();
+  const composedDetails = datePart && textPart ? `${datePart} ${textPart}` : datePart || textPart;
+
+  const success = await submitLifecycleEvent(
+    tokenAddress.value,
+    newEventType.value,
+    newEventDocHash.value.trim(),
+    composedDetails,
+  );
+
+  if (success) {
+    newEventDocHash.value = "";
+    newEventDetails.value = "";
+    newEventDate.value = "";
+    await loadEvents();
+  }
+}
+
+/**
+ * Open event detail modal.
+ */
+function openEventDetail(event: LifecycleEvent): void {
+  selectedEvent.value = event;
+  showEventDetail.value = true;
+}
+
 const uploadStepLabel = computed(() => {
   switch (uploadStep.value) {
-    case "hashing": return "Computing document hash…";
-    case "uploading": return "Uploading file to secure storage…";
-    case "pinning": return "Pinning metadata to IPFS…";
-    case "anchoring": return "Anchoring hash on-chain — please confirm in your wallet…";
-    case "done": return "Report anchored successfully!";
-    case "error": return uploadError.value ?? "An error occurred.";
-    default: return "";
+    case "hashing":
+      return "Computing document hash…";
+    case "uploading":
+      return "Uploading file to secure storage…";
+    case "pinning":
+      return "Pinning metadata to IPFS…";
+    case "anchoring":
+      return "Anchoring hash on-chain — please confirm in your wallet…";
+    case "done":
+      return "Report anchored successfully!";
+    case "error":
+      return uploadError.value ?? "An error occurred.";
+    default:
+      return "";
   }
 });
 
@@ -1511,20 +1669,323 @@ function stageBadge(stage: string): {
         </UCard>
       </div>
 
-      <!-- Tab: Timeline (placeholder for E07) -->
-      <div v-else-if="activeTab === 'timeline'">
+      <!-- Tab: Timeline (E07) -->
+      <div v-else-if="activeTab === 'timeline'" class="space-y-6">
+
+        <!-- Record event form (owner only) -->
+        <UCard v-if="isOwner">
+          <template #header>
+            <div class="flex items-center gap-2">
+              <UIcon name="i-lucide-plus-circle" class="size-5 text-primary-600" />
+              <h3 class="font-semibold">Record Lifecycle Event</h3>
+            </div>
+          </template>
+
+          <form class="space-y-4" @submit.prevent="handleRecordEvent">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <UFormField label="Event Type" required>
+                <USelect
+                  v-model="newEventType"
+                  :items="manualEventTypes"
+                  value-key="value"
+                  icon="i-lucide-tag"
+                />
+              </UFormField>
+
+              <UFormField
+                v-if="eventTypeDateConfig.show"
+                :label="eventTypeDateConfig.label"
+                :required="eventTypeDateConfig.required"
+              >
+                <UInput
+                  v-model="newEventDate"
+                  type="date"
+                  icon="i-lucide-calendar"
+                  :placeholder="eventTypeDateConfig.placeholder"
+                />
+              </UFormField>
+
+              <UFormField label="Document Hash (optional)">
+                <UInput
+                  v-model="newEventDocHash"
+                  placeholder="0x… (bytes32)"
+                  icon="i-lucide-hash"
+                  class="font-mono"
+                />
+              </UFormField>
+
+              <UFormField label="Details">
+                <UInput
+                  v-model="newEventDetails"
+                  placeholder="e.g. Q2 2026 semi-annual coupon"
+                  icon="i-lucide-text"
+                />
+              </UFormField>
+            </div>
+
+            <!-- Transaction status feedback -->
+            <UAlert
+              v-if="timelineTxStatus === 'pending'"
+              color="info"
+              variant="subtle"
+              icon="i-lucide-loader-2"
+              title="Please confirm the transaction in your wallet…"
+            />
+            <UAlert
+              v-if="timelineTxStatus === 'confirming'"
+              color="info"
+              variant="subtle"
+              icon="i-lucide-loader-2"
+              title="Waiting for on-chain confirmation…"
+            />
+            <UAlert
+              v-if="timelineTxStatus === 'confirmed'"
+              color="success"
+              variant="subtle"
+              icon="i-lucide-check-circle"
+              title="Lifecycle event recorded successfully."
+            />
+            <UAlert
+              v-if="timelineTxStatus === 'error' && timelineTxError"
+              color="error"
+              variant="subtle"
+              icon="i-lucide-alert-circle"
+              :title="timelineTxError"
+            />
+
+            <div class="flex justify-end">
+              <UButton
+                type="submit"
+                label="Record Event"
+                icon="i-lucide-plus"
+                :loading="timelineTxStatus === 'pending' || timelineTxStatus === 'confirming'"
+                :disabled="timelineTxStatus === 'pending' || timelineTxStatus === 'confirming'"
+              />
+            </div>
+          </form>
+        </UCard>
+
+        <!-- Event timeline -->
         <UCard>
-          <div class="flex flex-col items-center justify-center py-12 text-center">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <UIcon name="i-lucide-clock" class="size-5 text-primary-600" />
+                <h3 class="font-semibold">Lifecycle Timeline</h3>
+              </div>
+              <div class="flex items-center gap-3">
+                <UBadge
+                  v-if="lifecycleEvents.length > 0"
+                  :label="`${lifecycleEvents.length} event${lifecycleEvents.length > 1 ? 's' : ''}`"
+                  color="primary"
+                  variant="subtle"
+                />
+                <UButton
+                  icon="i-lucide-refresh-cw"
+                  variant="ghost"
+                  size="xs"
+                  :loading="isLoadingEvents"
+                  @click="loadEvents"
+                />
+              </div>
+            </div>
+          </template>
+
+          <!-- Loading -->
+          <div v-if="isLoadingEvents && lifecycleEvents.length === 0" class="flex justify-center py-12">
+            <div class="text-center space-y-3">
+              <UIcon name="i-lucide-loader-2" class="size-6 text-primary-500 animate-spin mx-auto" />
+              <p class="text-sm text-muted">Loading lifecycle events from chain…</p>
+            </div>
+          </div>
+
+          <!-- Error -->
+          <UAlert
+            v-else-if="eventsError"
+            color="error"
+            variant="subtle"
+            icon="i-lucide-alert-circle"
+            :title="eventsError"
+          >
+            <template #actions>
+              <UButton label="Retry" variant="outline" size="sm" @click="loadEvents" />
+            </template>
+          </UAlert>
+
+          <!-- Empty state -->
+          <div v-else-if="lifecycleEvents.length === 0" class="flex flex-col items-center justify-center py-12 text-center">
             <div class="size-12 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center mb-4">
               <UIcon name="i-lucide-clock" class="size-6 text-primary-600 dark:text-primary-400" />
             </div>
-            <h3 class="text-lg font-semibold mb-2">Lifecycle Timeline</h3>
+            <h3 class="text-lg font-semibold mb-2">No Lifecycle Events</h3>
             <p class="text-sm text-muted max-w-md">
-              View and record lifecycle events — issuance milestones, coupon schedules,
-              payment confirmations, and maturity. Coming in E07.
+              {{ isOwner
+                ? "Record lifecycle events above to build the bond's audit trail."
+                : "No lifecycle events have been recorded for this bond yet."
+              }}
             </p>
           </div>
+
+          <!-- Timeline list -->
+          <div v-else class="relative">
+            <!-- Vertical line -->
+            <div class="absolute left-5 top-0 bottom-0 w-px bg-gray-200 dark:bg-gray-700" />
+
+            <div class="space-y-6">
+              <div
+                v-for="event in lifecycleEvents"
+                :key="event.index"
+                class="relative flex items-start gap-4 cursor-pointer group"
+                @click="openEventDetail(event)"
+              >
+                <!-- Timeline dot -->
+                <div
+                  class="relative z-10 flex-shrink-0 size-10 rounded-full flex items-center justify-center border-2 transition-colors"
+                  :class="[
+                    getEventColor(event.eventType) === 'success' ? 'bg-green-100 border-green-500 dark:bg-green-900/30 dark:border-green-400' : '',
+                    getEventColor(event.eventType) === 'info' ? 'bg-blue-100 border-blue-500 dark:bg-blue-900/30 dark:border-blue-400' : '',
+                    getEventColor(event.eventType) === 'warning' ? 'bg-amber-100 border-amber-500 dark:bg-amber-900/30 dark:border-amber-400' : '',
+                    getEventColor(event.eventType) === 'primary' ? 'bg-primary-100 border-primary-500 dark:bg-primary-900/30 dark:border-primary-400' : '',
+                    getEventColor(event.eventType) === 'neutral' ? 'bg-gray-100 border-gray-400 dark:bg-gray-800 dark:border-gray-500' : '',
+                  ]"
+                >
+                  <UIcon
+                    :name="getEventIcon(event.eventType)"
+                    class="size-5"
+                    :class="[
+                      getEventColor(event.eventType) === 'success' ? 'text-green-600 dark:text-green-400' : '',
+                      getEventColor(event.eventType) === 'info' ? 'text-blue-600 dark:text-blue-400' : '',
+                      getEventColor(event.eventType) === 'warning' ? 'text-amber-600 dark:text-amber-400' : '',
+                      getEventColor(event.eventType) === 'primary' ? 'text-primary-600 dark:text-primary-400' : '',
+                      getEventColor(event.eventType) === 'neutral' ? 'text-gray-500 dark:text-gray-400' : '',
+                    ]"
+                  />
+                </div>
+
+                <!-- Event content -->
+                <div class="flex-1 min-w-0 pb-2 group-hover:bg-gray-50 dark:group-hover:bg-gray-800/50 -mx-2 px-2 rounded-lg transition-colors">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <UBadge
+                        :label="event.eventLabel"
+                        :color="getEventColor(event.eventType) as 'success' | 'info' | 'warning' | 'primary' | 'neutral'"
+                        variant="subtle"
+                        size="sm"
+                      />
+                    </div>
+                    <span class="text-xs text-muted shrink-0">
+                      {{ formatTimestamp(event.timestamp) }}
+                    </span>
+                  </div>
+
+                  <div class="mt-1.5 space-y-1">
+                    <div v-if="parseEventDetails(event.details).eventDate" class="flex items-center gap-1.5 text-sm">
+                      <UIcon name="i-lucide-calendar-clock" class="size-3.5 text-muted" />
+                      <span class="font-medium">{{ formatEventDate(parseEventDetails(event.details).eventDate!) }}</span>
+                    </div>
+                    <p v-if="parseEventDetails(event.details).text" class="text-sm">
+                      {{ parseEventDetails(event.details).text }}
+                    </p>
+                    <div class="flex items-center gap-3 text-xs text-muted">
+                      <NuxtLink
+                        :to="`${chainConfig.blockExplorerUrl}/address/${event.actor}`"
+                        target="_blank"
+                        class="font-mono hover:text-primary-600 transition-colors inline-flex items-center gap-0.5"
+                        @click.stop
+                      >
+                        {{ truncateAddress(event.actor) }}
+                        <UIcon name="i-lucide-external-link" class="size-3" />
+                      </NuxtLink>
+                      <span
+                        v-if="isNonZeroHash(event.docHash)"
+                        class="font-mono"
+                      >
+                        Doc: {{ truncateHash(event.docHash) }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </UCard>
+
+        <!-- Event detail modal -->
+        <UModal v-model:open="showEventDetail">
+          <template #content>
+            <UCard v-if="selectedEvent">
+              <template #header>
+                <div class="flex items-center gap-2">
+                  <UIcon :name="getEventIcon(selectedEvent.eventType)" class="size-5 text-primary-600" />
+                  <h3 class="font-semibold">Event Details</h3>
+                </div>
+              </template>
+
+              <dl class="space-y-4 text-sm">
+                <div class="flex justify-between items-center">
+                  <dt class="text-muted">Event Type</dt>
+                  <dd>
+                    <UBadge
+                      :label="selectedEvent.eventLabel"
+                      :color="getEventColor(selectedEvent.eventType) as 'success' | 'info' | 'warning' | 'primary' | 'neutral'"
+                      variant="subtle"
+                    />
+                  </dd>
+                </div>
+
+                <div class="flex justify-between">
+                  <dt class="text-muted">Timestamp</dt>
+                  <dd class="font-medium">{{ formatTimestamp(selectedEvent.timestamp) }}</dd>
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <dt class="text-muted">Recorded By</dt>
+                  <dd class="flex items-center gap-1">
+                    <span class="font-mono text-xs">{{ truncateAddress(selectedEvent.actor) }}</span>
+                    <NuxtLink
+                      :to="`${chainConfig.blockExplorerUrl}/address/${selectedEvent.actor}`"
+                      target="_blank"
+                    >
+                      <UButton icon="i-lucide-external-link" variant="ghost" size="xs" />
+                    </NuxtLink>
+                  </dd>
+                </div>
+
+                <div v-if="isNonZeroHash(selectedEvent.docHash)">
+                  <dt class="text-muted mb-1">Document Hash</dt>
+                  <dd class="font-mono text-xs break-all bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                    {{ selectedEvent.docHash }}
+                  </dd>
+                </div>
+
+                <div v-if="parseEventDetails(selectedEvent.details).eventDate" class="flex justify-between">
+                  <dt class="text-muted">Event Date</dt>
+                  <dd class="font-medium">{{ formatEventDate(parseEventDetails(selectedEvent.details).eventDate!) }}</dd>
+                </div>
+
+                <div v-if="parseEventDetails(selectedEvent.details).text">
+                  <dt class="text-muted mb-1">Details</dt>
+                  <dd class="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                    {{ parseEventDetails(selectedEvent.details).text }}
+                  </dd>
+                </div>
+
+                <div class="flex justify-between">
+                  <dt class="text-muted">Event Index</dt>
+                  <dd class="font-medium">#{{ selectedEvent.index }}</dd>
+                </div>
+              </dl>
+
+              <div class="flex justify-end pt-4">
+                <UButton
+                  label="Close"
+                  variant="outline"
+                  @click="showEventDetail = false"
+                />
+              </div>
+            </UCard>
+          </template>
+        </UModal>
       </div>
     </template>
   </div>
