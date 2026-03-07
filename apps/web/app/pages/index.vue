@@ -43,7 +43,7 @@
         <!-- Main heading -->
         <h1 class="text-4xl sm:text-5xl lg:text-[4.5rem] font-bold text-white tracking-tight leading-[1.05]">
           Bond issuance that<br />
-          investors can <span class="text-gold-400">verify.</span>
+          investors can <span class="glitch-wrapper text-gold-400" :data-text="glitchWord"><span :class="{ 'glitch-active': isGlitching }">{{ glitchWord }}</span></span>
         </h1>
 
         <!-- Description -->
@@ -262,6 +262,31 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue';
+
+const glitchWords = ['verify.', 'trust.'] as const;
+const currentIndex = ref(0);
+const isGlitching = ref(false);
+const glitchWord = computed(() => glitchWords[currentIndex.value]);
+
+let glitchInterval: ReturnType<typeof setInterval> | undefined;
+
+onMounted(() => {
+  glitchInterval = setInterval(() => {
+    isGlitching.value = true;
+    setTimeout(() => {
+      currentIndex.value = (currentIndex.value + 1) % glitchWords.length;
+      setTimeout(() => {
+        isGlitching.value = false;
+      }, 150);
+    }, 300);
+  }, 3000);
+});
+
+onUnmounted(() => {
+  if (glitchInterval) clearInterval(glitchInterval);
+});
+
 interface StatStrip {
   label: string;
   value: string;
@@ -381,3 +406,137 @@ const trustSignals: TrustSignal[] = [
   },
 ];
 </script>
+
+<style scoped>
+.glitch-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* Pseudo-element base for glitch layers */
+.glitch-wrapper::before,
+.glitch-wrapper::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.glitch-wrapper::before {
+  color: #ff6b6b;
+}
+
+.glitch-wrapper::after {
+  color: #4ecdc4;
+}
+
+/* Activate glitch layers when toggling */
+.glitch-active {
+  animation: glitch-text 300ms steps(3, end) forwards;
+}
+
+.glitch-wrapper:has(.glitch-active)::before {
+  opacity: 0.8;
+  animation: glitch-layer-1 300ms steps(4, end) forwards;
+}
+
+.glitch-wrapper:has(.glitch-active)::after {
+  opacity: 0.8;
+  animation: glitch-layer-2 300ms steps(4, end) forwards;
+}
+
+@keyframes glitch-text {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  10% {
+    transform: skewX(-2deg) translateX(2px);
+    opacity: 0.8;
+  }
+  20% {
+    transform: skewX(3deg) translateX(-1px);
+  }
+  30% {
+    transform: none;
+    opacity: 0.6;
+  }
+  40% {
+    transform: skewX(-1deg) translateX(3px);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateX(-2px);
+    opacity: 0.7;
+  }
+  60% {
+    transform: skewX(2deg);
+  }
+  70% {
+    transform: none;
+    opacity: 0.85;
+  }
+  80% {
+    transform: skewX(-3deg) translateX(1px);
+    opacity: 0.75;
+  }
+  90% {
+    transform: translateX(-1px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes glitch-layer-1 {
+  0% {
+    clip-path: inset(0 0 85% 0);
+    transform: translateX(-3px);
+  }
+  25% {
+    clip-path: inset(40% 0 30% 0);
+    transform: translateX(3px) skewX(-2deg);
+  }
+  50% {
+    clip-path: inset(70% 0 0 0);
+    transform: translateX(-2px);
+  }
+  75% {
+    clip-path: inset(10% 0 60% 0);
+    transform: translateX(4px) skewX(1deg);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+    transform: none;
+  }
+}
+
+@keyframes glitch-layer-2 {
+  0% {
+    clip-path: inset(60% 0 0 0);
+    transform: translateX(3px);
+  }
+  25% {
+    clip-path: inset(0 0 50% 0);
+    transform: translateX(-4px) skewX(2deg);
+  }
+  50% {
+    clip-path: inset(20% 0 40% 0);
+    transform: translateX(2px);
+  }
+  75% {
+    clip-path: inset(80% 0 0 0);
+    transform: translateX(-3px) skewX(-1deg);
+  }
+  100% {
+    clip-path: inset(100% 0 0 0);
+    transform: none;
+  }
+}
+</style>
