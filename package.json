@@ -16,6 +16,13 @@
     "format:fix": "biome format --write .",
     "typecheck": "turbo run typecheck"
   },
+  "pnpm": {
+    "overrides": {
+      "tar": ">=7.5.10",
+      "serialize-javascript": ">=7.0.3",
+      "svgo": ">=4.0.1"
+    }
+  },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
     "turbo": "^2.4.4"
