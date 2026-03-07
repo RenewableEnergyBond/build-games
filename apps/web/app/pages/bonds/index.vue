@@ -62,7 +62,11 @@ function formatSupply(value: bigint): string {
 /**
  * Stage badge configuration.
  */
-function stageBadge(stage: string): { label: string; color: "primary" | "success" | "warning" | "neutral"; icon: string } {
+function stageBadge(stage: string): {
+  label: string;
+  color: "primary" | "success" | "warning" | "neutral";
+  icon: string;
+} {
   switch (stage) {
     case "ACTIVE":
       return { label: "Active", color: "success", icon: "i-lucide-activity" };

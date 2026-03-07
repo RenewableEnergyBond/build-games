@@ -63,11 +63,9 @@ contract ReportingAnchor {
     /// @param tokenAddress Address of the BondToken contract.
     /// @param docHash keccak256 hash of the report document.
     /// @param metadataURI URI pointing to structured metadata (e.g. IPFS CID).
-    function anchorReport(
-        address tokenAddress,
-        bytes32 docHash,
-        string calldata metadataURI
-    ) external {
+    function anchorReport(address tokenAddress, bytes32 docHash, string calldata metadataURI)
+        external
+    {
         if (IOwnable(tokenAddress).owner() != msg.sender) revert Unauthorized();
         if (_anchors[tokenAddress][docHash].timestamp != 0) {
             revert DuplicateAnchor(tokenAddress, docHash);
@@ -91,10 +89,11 @@ contract ReportingAnchor {
     /// @return metadataURI The metadata URI.
     /// @return actor The address that anchored the report.
     /// @return timestamp The block timestamp when the report was anchored.
-    function getAnchor(
-        address tokenAddress,
-        bytes32 docHash
-    ) external view returns (string memory metadataURI, address actor, uint256 timestamp) {
+    function getAnchor(address tokenAddress, bytes32 docHash)
+        external
+        view
+        returns (string memory metadataURI, address actor, uint256 timestamp)
+    {
         AnchorEntry storage entry = _anchors[tokenAddress][docHash];
         return (entry.metadataURI, entry.actor, entry.timestamp);
     }

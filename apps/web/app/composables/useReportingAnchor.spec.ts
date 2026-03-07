@@ -71,8 +71,10 @@ vi.stubGlobal("fetch", mockGlobalFetch);
 const { useReportingAnchor } = await import("./useReportingAnchor");
 
 const TOKEN_ADDRESS = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as `0x${string}`;
-const DOC_HASH = "0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef" as `0x${string}`;
-const TX_HASH = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd" as `0x${string}`;
+const DOC_HASH =
+  "0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef" as `0x${string}`;
+const TX_HASH =
+  "0xabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd" as `0x${string}`;
 const METADATA_URI = "ipfs://QmTestCID123456789abcdefghijklmnop";
 
 describe("useReportingAnchor", () => {
@@ -249,10 +251,10 @@ describe("useReportingAnchor", () => {
       const reports = await composable.fetchReports(TOKEN_ADDRESS);
 
       expect(reports).toHaveLength(1);
-      expect(reports[0].docHash).toBe(DOC_HASH);
-      expect(reports[0].name).toBe("Annual Report 2025");
-      expect(reports[0].reportType).toBe("Annual Report");
-      expect(reports[0].reportingPeriod).toBe("FY 2025");
+      expect(reports[0]?.docHash).toBe(DOC_HASH);
+      expect(reports[0]?.name).toBe("Annual Report 2025");
+      expect(reports[0]?.reportType).toBe("Annual Report");
+      expect(reports[0]?.reportingPeriod).toBe("FY 2025");
     });
   });
 
@@ -267,7 +269,11 @@ describe("useReportingAnchor", () => {
       const { keccak256: viemKeccak256 } = await import("viem");
       const expectedHash = viemKeccak256(content);
 
-      mockReadContract.mockResolvedValue([METADATA_URI, mockWalletClient.account.address, 1700000000n]);
+      mockReadContract.mockResolvedValue([
+        METADATA_URI,
+        mockWalletClient.account.address,
+        1700000000n,
+      ]);
 
       const result = await composable.verifyReport(TOKEN_ADDRESS, expectedHash, file);
 
@@ -281,9 +287,14 @@ describe("useReportingAnchor", () => {
       const file = new File([content], "test.pdf");
 
       // Use a hash that won't match the file content
-      const wrongHash = "0x0000000000000000000000000000000000000000000000000000000000000001" as `0x${string}`;
+      const wrongHash =
+        "0x0000000000000000000000000000000000000000000000000000000000000001" as `0x${string}`;
 
-      mockReadContract.mockResolvedValue([METADATA_URI, mockWalletClient.account.address, 1700000000n]);
+      mockReadContract.mockResolvedValue([
+        METADATA_URI,
+        mockWalletClient.account.address,
+        1700000000n,
+      ]);
 
       const result = await composable.verifyReport(TOKEN_ADDRESS, wrongHash, file);
 

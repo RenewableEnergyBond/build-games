@@ -369,6 +369,7 @@ function handleDragLeave(): void {
  * Full upload & anchor flow.
  */
 async function handleUploadAndAnchor(): Promise<void> {
+  // biome-ignore lint/complexity/useSimplifiedLogicExpression: clearer as individual checks
   if (!reportFile.value || !reportName.value.trim() || !reportingPeriod.value.trim()) {
     uploadError.value = "Please fill in all required fields and select a file.";
     return;

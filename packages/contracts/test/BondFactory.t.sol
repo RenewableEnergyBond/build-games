@@ -177,8 +177,7 @@ contract BondFactoryTest is Test {
         assertEq(BondToken(tokenAlice).owner(), alice);
 
         vm.prank(bob);
-        address tokenBob =
-            factory.deployBond("Bob Bond", "BOB", 200 ether, true, defaultMetadata);
+        address tokenBob = factory.deployBond("Bob Bond", "BOB", 200 ether, true, defaultMetadata);
         assertEq(BondToken(tokenBob).owner(), bob);
 
         assertEq(factory.getBondCount(), 2);

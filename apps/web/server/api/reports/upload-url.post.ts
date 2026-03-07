@@ -18,6 +18,7 @@ interface UploadUrlBody {
 export default defineEventHandler(async (event) => {
   const body = await readBody<UploadUrlBody>(event);
 
+  // biome-ignore lint/complexity/useSimplifiedLogicExpression: clearer as individual checks
   if (!body.fileName || !body.contentType || !body.tokenAddress) {
     throw createError({
       statusCode: 400,
@@ -27,6 +28,7 @@ export default defineEventHandler(async (event) => {
 
   const config = useRuntimeConfig();
 
+  // biome-ignore lint/complexity/useSimplifiedLogicExpression: clearer as individual checks
   if (!config.r2AccountId || !config.r2AccessKeyId || !config.r2SecretAccessKey) {
     throw createError({
       statusCode: 500,

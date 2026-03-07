@@ -273,10 +273,10 @@ describe("useLifecycleEvents", () => {
 
       expect(events).toHaveLength(3);
       // Newest first
-      expect(events[0].eventType).toBe(2);
-      expect(events[0].timestamp).toBe(1700200000n);
-      expect(events[1].eventType).toBe(1);
-      expect(events[2].eventType).toBe(0);
+      expect(events[0]?.eventType).toBe(2);
+      expect(events[0]?.timestamp).toBe(1700200000n);
+      expect(events[1]?.eventType).toBe(1);
+      expect(events[2]?.eventType).toBe(0);
     });
 
     it("uses multicall to batch getEvent calls", async () => {
@@ -327,7 +327,7 @@ describe("useLifecycleEvents", () => {
       const events = await composable.fetchEvents(TOKEN_ADDRESS);
 
       expect(events).toHaveLength(1);
-      expect(events[0].details).toBe("Good event");
+      expect(events[0]?.details).toBe("Good event");
     });
 
     it("returns empty array when contract is not deployed", async () => {

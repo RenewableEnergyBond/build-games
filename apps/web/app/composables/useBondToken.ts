@@ -333,7 +333,10 @@ export function useBondToken() {
     // Fetch whitelist events with pagination to stay within RPC block-range limit
     type WhitelistLog = { args: { account: `0x${string}` } };
     const [whitelistLogs, removeLogs] = await Promise.all([
-      getPaginatedLogs<WhitelistLog>(publicClient, { address: tokenAddress, event: whitelistEvent }),
+      getPaginatedLogs<WhitelistLog>(publicClient, {
+        address: tokenAddress,
+        event: whitelistEvent,
+      }),
       getPaginatedLogs<WhitelistLog>(publicClient, { address: tokenAddress, event: removeEvent }),
     ]);
 

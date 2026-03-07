@@ -21,7 +21,13 @@ interface PinMetadataBody {
 export default defineEventHandler(async (event) => {
   const body = await readBody<PinMetadataBody>(event);
 
-  if (!body.name || !body.reportType || !body.tokenAddress || !body.reportingPeriod || !body.docHash) {
+  if (
+    !body.name ||
+    !body.reportType ||
+    !body.tokenAddress ||
+    !body.reportingPeriod ||
+    !body.docHash
+  ) {
     throw createError({
       statusCode: 400,
       statusMessage: "Missing required metadata fields.",

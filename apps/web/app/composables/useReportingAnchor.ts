@@ -14,17 +14,17 @@
  * @see E06 for reporting & document anchoring acceptance criteria
  */
 import {
-  REPORTING_ANCHOR_ABI,
-  LIFECYCLE_EVENT_LOG_ABI,
   CHAIN_ID,
   DEPLOYMENT_BLOCK,
+  LIFECYCLE_EVENT_LOG_ABI,
   LIFECYCLE_EVENT_TYPE,
-  type TransactionStatus,
+  REPORTING_ANCHOR_ABI,
   type ReportAnchor,
-  type VerificationResult,
   type ReportMetadata,
+  type TransactionStatus,
+  type VerificationResult,
 } from "@rebond/shared";
-import { keccak256, parseAbi, toHex } from "viem";
+import { keccak256, parseAbi } from "viem";
 
 export function useReportingAnchor() {
   const { getPublicClient, getWalletClient, chain } = useViemClients();
@@ -121,12 +121,9 @@ export function useReportingAnchor() {
    * Get a signed download URL for a report stored in R2.
    */
   async function getDownloadUrl(fileKey: string): Promise<string> {
-    const { downloadUrl } = await $fetch<{ downloadUrl: string }>(
-      "/api/reports/download-url",
-      {
-        params: { fileKey },
-      },
-    );
+    const { downloadUrl } = await $fetch<{ downloadUrl: string }>("/api/reports/download-url", {
+      params: { fileKey },
+    });
 
     return downloadUrl;
   }
@@ -228,8 +225,7 @@ export function useReportingAnchor() {
       return true;
     } catch (error: unknown) {
       transactionStatus.value = "error";
-      transactionError.value =
-        error instanceof Error ? error.message : "Failed to anchor report.";
+      transactionError.value = error instanceof Error ? error.message : "Failed to anchor report.";
       return false;
     }
   }
@@ -378,9 +374,7 @@ export function useReportingAnchor() {
    *
    * Converts `ipfs://<CID>` to an HTTP gateway URL and fetches the JSON.
    */
-  async function resolveIpfsMetadata(
-    metadataURI: string,
-  ): Promise<ReportMetadata | null> {
+  async function resolveIpfsMetadata(metadataURI: string): Promise<ReportMetadata | null> {
     if (!metadataURI.startsWith("ipfs://")) return null;
 
     const cid = metadataURI.replace("ipfs://", "");
@@ -424,7 +418,7 @@ export function useReportingAnchor() {
     }
 
     try {
-      const [metadataURI, actor, timestamp] = await publicClient.readContract({
+      const [_metadataURI, actor, timestamp] = await publicClient.readContract({
         address: reportingAnchorAddress as `0x${string}`,
         abi: reportingAnchorAbi,
         functionName: "getAnchor",

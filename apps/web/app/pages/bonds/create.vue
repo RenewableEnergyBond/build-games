@@ -21,8 +21,14 @@ definePageMeta({
   middleware: "auth",
 });
 
-const { deployBond, transactionStatus, deployedAddress, deployError, transactionHash, resetDeployState } =
-  useBondFactory();
+const {
+  deployBond,
+  transactionStatus,
+  deployedAddress,
+  deployError,
+  transactionHash,
+  resetDeployState,
+} = useBondFactory();
 const { walletAddress } = useAuth();
 const { network } = useSharedAddresses();
 const router = useRouter();

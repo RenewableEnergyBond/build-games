@@ -21,6 +21,7 @@ export default defineEventHandler(async (event) => {
 
   const config = useRuntimeConfig();
 
+  // biome-ignore lint/complexity/useSimplifiedLogicExpression: clearer as individual checks
   if (!config.r2AccountId || !config.r2AccessKeyId || !config.r2SecretAccessKey) {
     throw createError({
       statusCode: 500,
@@ -36,10 +37,9 @@ export default defineEventHandler(async (event) => {
   const r2Url = `https://${config.r2AccountId}.r2.cloudflarestorage.com/${config.r2BucketName}/${fileKey}`;
 
   // Create a signed GET request valid for 10 minutes
-  const signedRequest = await r2Client.sign(
-    new Request(r2Url, { method: "GET" }),
-    { aws: { signQuery: true } },
-  );
+  const signedRequest = await r2Client.sign(new Request(r2Url, { method: "GET" }), {
+    aws: { signQuery: true },
+  });
 
   return {
     downloadUrl: signedRequest.url,

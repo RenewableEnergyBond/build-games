@@ -101,13 +101,16 @@ contract LifecycleEventLog {
     }
 
     /// @notice Returns a specific lifecycle event by index.
-    function getEvent(
-        address tokenAddress,
-        uint256 index
-    )
+    function getEvent(address tokenAddress, uint256 index)
         external
         view
-        returns (EventType eventType, bytes32 docHash, string memory details, address actor, uint256 timestamp)
+        returns (
+            EventType eventType,
+            bytes32 docHash,
+            string memory details,
+            address actor,
+            uint256 timestamp
+        )
     {
         LifecycleEntry storage entry = _events[tokenAddress][index];
         return (entry.eventType, entry.docHash, entry.details, entry.actor, entry.timestamp);

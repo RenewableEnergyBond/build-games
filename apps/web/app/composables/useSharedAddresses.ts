@@ -4,12 +4,7 @@
  * Reads from @rebond/shared DEPLOYED_ADDRESSES and falls back to runtime config
  * environment variables for local development / CI overrides.
  */
-import {
-  DEPLOYED_ADDRESSES,
-  CHAIN_ID,
-  type NetworkName,
-  type ContractName,
-} from "@rebond/shared";
+import { CHAIN_ID, type ContractName, DEPLOYED_ADDRESSES, type NetworkName } from "@rebond/shared";
 
 export function useSharedAddresses() {
   const config = useRuntimeConfig();

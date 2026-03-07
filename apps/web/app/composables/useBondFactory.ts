@@ -1,3 +1,12 @@
+import {
+  BOND_FACTORY_ABI,
+  BOND_TOKEN_ABI,
+  type BondFormMetadata,
+  type BondMetadata,
+  type BondStage,
+  type BondSummary,
+  type TransactionStatus,
+} from "@rebond/shared";
 /**
  * useBondFactory — Composable for deploying and reading bond tokens via BondFactory.
  *
@@ -12,15 +21,6 @@
  * @see E04-04 for dashboard acceptance criteria
  */
 import { parseAbi } from "viem";
-import {
-  BOND_FACTORY_ABI,
-  BOND_TOKEN_ABI,
-  type BondFormMetadata,
-  type BondMetadata,
-  type BondStage,
-  type BondSummary,
-  type TransactionStatus,
-} from "@rebond/shared";
 
 /**
  * Convert form-level metadata to on-chain struct values.
@@ -49,10 +49,7 @@ function formMetadataToOnChain(form: BondFormMetadata): {
 /**
  * Derive a BondStage from on-chain state.
  */
-function deriveBondStage(
-  totalSupply: bigint,
-  maturityDate: bigint,
-): BondStage {
+function deriveBondStage(totalSupply: bigint, maturityDate: bigint): BondStage {
   const now = BigInt(Math.floor(Date.now() / 1000));
   if (maturityDate > 0n && now >= maturityDate) return "MATURED";
   if (totalSupply > 0n) return "ACTIVE";
@@ -61,7 +58,6 @@ function deriveBondStage(
 
 export function useBondFactory() {
   const { getPublicClient, getWalletClient, chain } = useViemClients();
-  const config = useRuntimeConfig();
 
   const bondFactoryAbi = parseAbi(BOND_FACTORY_ABI);
   const bondTokenAbi = parseAbi(BOND_TOKEN_ABI);
@@ -122,9 +118,13 @@ export function useBondFactory() {
 
     try {
       // Send transaction
+      if (!walletClient.account) {
+        throw new Error("Wallet account not available.");
+      }
+
       const hash = await walletClient.writeContract({
         chain,
-        account: walletClient.account!,
+        account: walletClient.account,
         address: factoryAddress,
         abi: bondFactoryAbi,
         functionName: "deployBond",
@@ -159,7 +159,7 @@ export function useBondFactory() {
         }
       });
 
-      if (deployEvent && deployEvent.topics[1]) {
+      if (deployEvent?.topics[1]) {
         // topics[1] = indexed tokenAddress (padded to 32 bytes)
         const tokenAddress = `0x${deployEvent.topics[1].slice(26)}` as `0x${string}`;
         deployedAddress.value = tokenAddress;
@@ -173,8 +173,7 @@ export function useBondFactory() {
       return null;
     } catch (error: unknown) {
       transactionStatus.value = "error";
-      deployError.value =
-        error instanceof Error ? error.message : "Bond deployment failed.";
+      deployError.value = error instanceof Error ? error.message : "Bond deployment failed.";
       return null;
     }
   }
@@ -247,13 +246,9 @@ export function useBondFactory() {
   /**
    * Fetch summaries for all bonds deployed by a given issuer.
    */
-  async function fetchAllIssuerBondSummaries(
-    issuerAddress: `0x${string}`,
-  ): Promise<BondSummary[]> {
+  async function fetchAllIssuerBondSummaries(issuerAddress: `0x${string}`): Promise<BondSummary[]> {
     const bondAddresses = await fetchIssuerBonds(issuerAddress);
-    const summaries = await Promise.all(
-      bondAddresses.map((address) => fetchBondSummary(address)),
-    );
+    const summaries = await Promise.all(bondAddresses.map((address) => fetchBondSummary(address)));
     return summaries;
   }
 

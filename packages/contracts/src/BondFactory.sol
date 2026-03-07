@@ -55,11 +55,12 @@ contract BondFactory {
         bool issuerEngagement,
         BondToken.BondMetadata calldata metadata_
     ) external returns (address tokenAddress) {
-        if (!issuerEngagement) revert IssuerEngagementRequired();
+        if (!issuerEngagement) {
+            revert IssuerEngagementRequired();
+        }
 
-        BondToken token = new BondToken(
-            name_, symbol_, maxSupply_, issuerEngagement, msg.sender, metadata_
-        );
+        BondToken token =
+            new BondToken(name_, symbol_, maxSupply_, issuerEngagement, msg.sender, metadata_);
 
         tokenAddress = address(token);
         _allBonds.push(tokenAddress);

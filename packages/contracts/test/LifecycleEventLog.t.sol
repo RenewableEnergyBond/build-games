@@ -74,10 +74,7 @@ contract LifecycleEventLogTest is Test {
         );
 
         lel.recordEvent(
-            address(bondToken),
-            LifecycleEventLog.EventType.COUPON_SCHEDULED,
-            docHash,
-            "Coupon Q1"
+            address(bondToken), LifecycleEventLog.EventType.COUPON_SCHEDULED, docHash, "Coupon Q1"
         );
     }
 

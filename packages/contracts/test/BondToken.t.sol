@@ -193,9 +193,7 @@ contract BondTokenTest is Test {
         vm.startPrank(issuer);
         token.whitelistAddress(investor1);
         token.mint(investor1, MAX_SUPPLY);
-        vm.expectRevert(
-            abi.encodeWithSelector(BondToken.MaxSupplyExceeded.selector, 1, 0)
-        );
+        vm.expectRevert(abi.encodeWithSelector(BondToken.MaxSupplyExceeded.selector, 1, 0));
         token.mint(investor1, 1);
         vm.stopPrank();
     }
@@ -204,9 +202,7 @@ contract BondTokenTest is Test {
         vm.startPrank(issuer);
         token.whitelistAddress(investor1);
         token.mint(investor1, MAX_SUPPLY - 100);
-        vm.expectRevert(
-            abi.encodeWithSelector(BondToken.MaxSupplyExceeded.selector, 200, 100)
-        );
+        vm.expectRevert(abi.encodeWithSelector(BondToken.MaxSupplyExceeded.selector, 200, 100));
         token.mint(investor1, 200);
         vm.stopPrank();
     }
