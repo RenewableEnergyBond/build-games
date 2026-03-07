@@ -51,7 +51,7 @@ const navigationItems = [
       <template #left>
         <NuxtLink
           to="/"
-          class="flex items-center gap-2 font-semibold text-lg tracking-tight"
+          class="flex items-center gap-2 font-semibold text-4xl tracking-tight"
         >
           <RebondWordmark />
         </NuxtLink>
