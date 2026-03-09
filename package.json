@@ -1,5 +1,11 @@
 {
   "name": "rebond",
+  "description": "RWA infrastructure for tokenized securities on Avalanche C-Chain",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RenewableEnergyBond/build-games.git"
+  },
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.22.0",

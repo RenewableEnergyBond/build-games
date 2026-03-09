@@ -1,71 +1,71 @@
 # Rebond — Product Walkthrough Video Plan
 
-**Durée cible** : 4 min 30 – 5 min 00  
-**Format** : screencast + voix off (narration en anglais)  
-**Résolution** : 1920×1080, 30 fps  
-**Musique** : lo-fi ambiante (très basse, fintech/corporate) — cut au début et à la fin  
+**Target duration**: 4 min 30 – 5 min 00  
+**Format**: screencast + voiceover (English narration)  
+**Resolution**: 1920×1080, 30 fps  
+**Music**: lo-fi ambient (very low, fintech/corporate tone) — fade in at start and out at end  
 
 ---
 
-## Checklist technique pré-tournage
+## Pre-Recording Technical Checklist
 
-- [ ] Navigateur propre (incognito ou profil dédié), dark mode désactivé
-- [ ] Fuji testnet connecté, wallet funded (AVAX de test)
-- [ ] Seed data déployé (2 securities existantes via `Seed.s.sol`)
-- [ ] Au moins 1 vrai PDF de rapport prêt à uploader en live
-- [ ] URL de démo accessible (Cloudflare Pages)
-- [ ] Résolution écran 1920×1080, zoom navigateur à 110% pour lisibilité
-- [ ] Notifications OS désactivées
-- [ ] Extension d'enregistrement prête (OBS / Loom / ScreenStudio)
+- [ ] Clean browser (incognito or dedicated profile), dark mode disabled
+- [ ] Fuji testnet connected, wallet funded (test AVAX)
+- [ ] Seed data deployed (2 existing securities via `Seed.s.sol`)
+- [ ] At least 1 real PDF report ready to upload live
+- [ ] Demo URL accessible (Cloudflare Pages)
+- [ ] Screen resolution 1920×1080, browser zoom at 110% for readability
+- [ ] OS notifications disabled
+- [ ] Recording tool ready (OBS / Loom / ScreenStudio)
 
 ---
 
-## Plan de séquences
+## Sequence Plan
 
-### Séquence 0 — Accroche (0:00 → 0:25) · 25s
+### Sequence 0 — Hook (0:00 → 0:25) · 25s
 
-**Écran** : Landing page Rebond — Hero section avec le texte animé "verify. / trust."
+**Screen**: Rebond landing page — Hero section with animated "verify. / trust." text
 
-**Narration** :
+**Narration**:
 > Debt securities issuance is structurally opaque. Investors receive PDF reports — when they receive anything at all — and have no way to independently verify data integrity.
 >
 > Rebond is RWA infrastructure for tokenized securities with verifiable reporting — built on Avalanche.
 >
 > Let me show you how it works.
 
-**Action** : Rester statique sur la landing page hero. Laisser l'animation "verify./trust." tourner. Scroll lent vers la section "capabilities" pour montrer le bento grid, puis retour.
+**Action**: Stay static on the landing page hero. Let the "verify./trust." animation cycle. Slow scroll toward the "capabilities" section to show the bento grid, then scroll back.
 
 ---
 
-### Séquence 1 — Connexion wallet & Onboarding (0:25 → 0:55) · 30s
+### Sequence 1 — Wallet Connection & Onboarding (0:25 → 0:55) · 30s
 
-**Écran** : Landing page → bouton "Connect" → Privy login modal → dashboard
+**Screen**: Landing page → "Connect" button → Privy login modal → dashboard
 
-**Narration** :
+**Narration**:
 > Rebond targets mid-market issuers — corporates, project finance vehicles, renewable energy operators — who want to tokenize debt securities.
 >
 > Authentication is handled by Privy. That means issuers can connect with any Ethereum-compatible wallet — MetaMask, WalletConnect, Coinbase Wallet — but also sign up with just an email address. Privy automatically creates an embedded wallet behind the scenes, so non-crypto-native users never have to manage keys or install browser extensions.
 >
 > I'll connect now with my issuer wallet on Avalanche Fuji testnet.
 
-**Actions à l'écran** :
-1. Clic sur le bouton "Get Started" ou "Connect Wallet" dans le header
-2. Privy modal s'ouvre → montrer les options (wallet **et** email) — pointer les deux avec le curseur
-3. Sélection wallet → approbation dans MetaMask
-4. Connexion réussie → le header affiche le UserMenu avec l'adresse tronquée
-5. Navigation vers `/bonds` (Securities page)
+**On-screen actions**:
+1. Click the "Get Started" or "Connect Wallet" button in the header
+2. Privy modal opens → show both options (wallet **and** email) — hover the cursor over each
+3. Select wallet → approve in MetaMask
+4. Connection successful → header displays UserMenu with truncated address
+5. Navigate to `/bonds` (Securities page)
 
-**Transition** : Arrivée sur la page Securities avec les 2 bonds déjà seedées visibles dans le card grid.
+**Transition**: Arrive on the Securities page with the 2 seeded bonds visible in the card grid.
 
 > *Quick note — this demo runs in a French-locale browser, so some native UI elements like date pickers or number formats may appear in French. The application itself is fully in English.*
 
 ---
 
-### Séquence 2 — Tokenisation d'une security (0:55 → 2:10) · 75s
+### Sequence 2 — Security Tokenization (0:55 → 2:10) · 75s
 
-**Écran** : `/bonds` → clic "Tokenize a Security" → `/bonds/create` (formulaire multi-step)
+**Screen**: `/bonds` → click "Tokenize a Security" → `/bonds/create` (multi-step form)
 
-**Narration** :
+**Narration**:
 > Let's tokenize a new security. Rebond provides a guided four-step form.
 >
 > **Step one** — I define the token parameters: name, symbol, and maximum supply. This will be an ERC-20 security token deployed on Avalanche C-Chain.
@@ -80,61 +80,61 @@
 >
 > And there it is — our security token is live. We have a unique contract address on C-Chain, verified and publicly accessible.
 
-**Actions à l'écran** :
-1. Clic "Tokenize a Security" sur `/bonds`
-2. Step 1 : remplir Name = "Rebond Solar Impact 2029", Symbol = "RSOL29", Max Supply = 500,000
-3. Step 2 : Nominal = €100, Coupon = 5.25%, Frequency = Semi-annual, Dates
-4. Step 3 : Lire le texte du disclaimer, cocher la checkbox ✅
-5. Step 4 : Review → clic "Deploy Security Token"
-6. Transaction pending *(narration sur le process BondFactory pendant l'attente)* → confirmation → adresse du contrat affichée
-7. Clic pour naviguer vers la page du nouveau bond
+**On-screen actions**:
+1. Click "Tokenize a Security" on `/bonds`
+2. Step 1: fill Name = "Rebond Solar Impact 2029", Symbol = "RSOL29", Max Supply = 500,000
+3. Step 2: Nominal = €100, Coupon = 5.25%, Frequency = Semi-annual, Dates
+4. Step 3: Read the disclaimer text, check the checkbox ✅
+5. Step 4: Review → click "Deploy Security Token"
+6. Transaction pending *(narrate the BondFactory process while waiting)* → confirmation → contract address displayed
+7. Click to navigate to the new bond's page
 
-**⚠️ Note tournage** : Si la transaction prend trop de temps, couper et reprendre au moment de la confirmation (jump cut acceptable). Prévoir 10-15s de buffer.
+**⚠️ Recording note**: If the transaction takes too long, cut and resume at the confirmation (clean jump cut). Allow 10–15s buffer.
 
 ---
 
-### Séquence 3 — Gestion du whitelist investisseurs (2:10 → 2:55) · 45s
+### Sequence 3 — Investor Whitelist Management (2:10 → 2:55) · 45s
 
-**Écran** : `/bonds/[address]` → onglet "Investors" (visible uniquement pour l'owner)
+**Screen**: `/bonds/[address]` → "Investors" tab (visible only to the owner)
 
-**Narration** :
+**Narration**:
 > Now I manage who can hold this security. The investor whitelist is an on-chain registry — it reflects KYC decisions made off-chain by the issuer.
 >
 > I'll add three investor addresses. Each addition is an on-chain transaction.
 >
 > Only whitelisted addresses can receive tokens — transfers to non-whitelisted addresses are rejected at the smart contract level.
 
-**Actions à l'écran** :
-1. Onglet "Investors" visible (car on est l'owner)
-2. Champ d'ajout d'adresse → coller une adresse → clic "Whitelist" → transaction confirmée
-3. Répéter pour 1-2 autres adresses (montrer la liste qui se construit)
-4. *(Optionnel)* Montrer le retrait d'une adresse pour illustrer la révocation
+**On-screen actions**:
+1. "Investors" tab visible (because we are the owner)
+2. Address input field → paste an address → click "Whitelist" → transaction confirmed
+3. Repeat for 1–2 more addresses (show the list building up)
+4. *(Optional)* Show removal of an address to illustrate revocation
 
-**⚠️ Note tournage** : Pour la vidéo, les 3 adresses peuvent être pré-whitelistées via le seed. Montrer l'ajout d'**une seule** adresse en live pour garder le rythme, puis montrer la liste complète.
+**⚠️ Recording note**: For the video, the 3 addresses can be pre-whitelisted via the seed. Show the addition of **one** address live to keep the pace, then show the full list.
 
 ---
 
-### Séquence 4 — Minting de tokens (2:55 → 3:25) · 30s
+### Sequence 4 — Token Minting (2:55 → 3:25) · 30s
 
-**Écran** : Toujours sur l'onglet "Investors" → section minting
+**Screen**: Still on the "Investors" tab → minting section
 
-**Narration** :
+**Narration**:
 > With investors whitelisted, I can mint tokens. The maximum supply is enforced on-chain — no over-issuance is possible.
 >
 > I'll mint 100,000 tokens to Institutional Fund Alpha. The supply counter updates in real time.
 
-**Actions à l'écran** :
-1. Sur la liste des investisseurs, clic "Mint" sur un investisseur whitelisté
-2. Saisir le montant → confirmer → transaction validée
-3. Le solde de l'investisseur et le total supply se mettent à jour
+**On-screen actions**:
+1. In the investor list, click "Mint" on a whitelisted investor
+2. Enter the amount → confirm → transaction validated
+3. The investor's balance and total supply update
 
 ---
 
-### Séquence 5 — Publication de rapport avec ancrage on-chain (3:25 → 4:15) · 50s
+### Sequence 5 — Report Publishing with On-Chain Anchoring (3:25 → 4:15) · 50s
 
-**Écran** : `/bonds/[address]` → onglet "Reports"
+**Screen**: `/bonds/[address]` → "Reports" tab
 
-**Narration** :
+**Narration**:
 > This is where Rebond's core value proposition lives — verifiable reporting.
 >
 > I upload a report — say, an ESG impact report. The client computes a keccak256 hash locally, before anything leaves the browser. The file is stored off-chain in Cloudflare R2 — documents are never on-chain.
@@ -143,71 +143,71 @@
 >
 > Now, any third party — an investor, auditor, or regulator — can download this report and independently verify that the file has not been tampered with. The hash matches, or it doesn't. No trust required.
 
-**Actions à l'écran** :
-1. Onglet "Reports" → clic "Publish Report"
-2. Upload d'un fichier PDF → le hash keccak256 apparaît
-3. Remplir les métadonnées (type de rapport, période)
-4. Clic "Anchor on-chain" → transaction confirmée
-5. Le rapport apparaît dans la liste avec un badge "Verified ✓"
-6. *(Optionnel)* Clic "Verify integrity" sur un rapport existant → montrer le résultat de vérification
+**On-screen actions**:
+1. "Reports" tab → click "Publish Report"
+2. Upload a PDF file → the keccak256 hash appears
+3. Fill in metadata (report type, period)
+4. Click "Anchor on-chain" → transaction confirmed
+5. The report appears in the list with a "Verified ✓" badge
+6. *(Optional)* Click "Verify integrity" on an existing report → show the verification result
 
 ---
 
-### Séquence 6 — Page publique sans authentification (4:15 → 4:50) · 35s
+### Sequence 6 — Public Page Without Authentication (4:15 → 4:50) · 35s
 
-**Écran** : Déconnexion → navigation vers `/bonds/[address]` (page publique)
+**Screen**: Disconnect → navigate to `/bonds/[address]` (public page)
 
-**Narration** :
+**Narration**:
 > Everything we've done is publicly readable. Let me disconnect my wallet.
 >
 > I can still access the full security page — token info, bond terms, published reports with integrity verification, and the complete lifecycle timeline. No wallet required. No authentication. This is the transparency guarantee.
 >
 > All data lives on Avalanche C-Chain — it exists as long as the network exists, independent of Rebond as a company.
 
-**Actions à l'écran** :
-1. Déconnexion via UserMenu → retour à l'état non-authentifié
-2. Navigation vers `/bonds` → les securities sont toujours visibles
-3. Clic sur un bond → page de détail complète
-4. Onglet "Overview" : nom, symbole, supply, terms, adresse du contrat, lien Snowtrace
-5. Onglet "Reports" : liste des rapports, vérification d'intégrité accessible
-6. Onglet "Timeline" : événements lifecycle en chronologie
-7. *(Montrer)* L'onglet "Investors" n'est **pas** visible (réservé à l'owner)
+**On-screen actions**:
+1. Disconnect via UserMenu → return to unauthenticated state
+2. Navigate to `/bonds` → securities are still visible
+3. Click on a bond → full detail page
+4. "Overview" tab: name, symbol, supply, terms, contract address, Snowtrace link
+5. "Reports" tab: report list, integrity verification accessible
+6. "Timeline" tab: lifecycle events in chronological order
+7. *(Show)* The "Investors" tab is **not** visible (reserved for the owner)
 
 ---
 
-### Séquence 7 — Closing (4:50 → 5:00) · 10s
+### Sequence 7 — Closing (4:50 → 5:00) · 10s
 
-**Écran** : Retour landing page ou freeze frame sur la page publique du bond
+**Screen**: Return to landing page or freeze frame on the bond's public page
 
-**Narration** :
+**Narration**:
 > Rebond — tokenized securities anyone can verify. Built on Avalanche.
 
-**Action** : Logo Rebond + texte "Built on Avalanche" + URL du repo GitHub.
+**Action**: Rebond logo + "Built on Avalanche" text + GitHub repo URL.
 
 ---
 
-## Résumé timing
+## Timing Summary
 
-| # | Séquence | Durée | Cumul |
+| # | Sequence | Duration | Cumulative |
 |---|---|---|---|
-| 0 | Accroche — problème & vision | 25s | 0:25 |
-| 1 | Connexion wallet & onboarding | 30s | 0:55 |
-| 2 | Tokenisation d'une security | 75s | 2:10 |
-| 3 | Whitelist investisseurs | 45s | 2:55 |
-| 4 | Minting de tokens | 30s | 3:25 |
-| 5 | Publication de rapport | 50s | 4:15 |
-| 6 | Page publique (sans auth) | 35s | 4:50 |
+| 0 | Hook — problem & vision | 25s | 0:25 |
+| 1 | Wallet connection & onboarding | 30s | 0:55 |
+| 2 | Security tokenization | 75s | 2:10 |
+| 3 | Investor whitelist | 45s | 2:55 |
+| 4 | Token minting | 30s | 3:25 |
+| 5 | Report publishing | 50s | 4:15 |
+| 6 | Public page (no auth) | 35s | 4:50 |
 | 7 | Closing | 10s | 5:00 |
 
-**Total : 5 min 00** (avec marge de 30s si certaines séquences sont plus rapides)
+**Total: 5 min 00** (with 30s margin if some sequences run shorter)
 
 ---
 
-## Conseils de production
+## Production Tips
 
-1. **Rythme** — Pas de silence mort. Si une transaction prend >5s, couper et reprendre à la confirmation (jump cut propre).
-2. **Curseur** — Mouvements lents et délibérés. Encercler les éléments importants avec le curseur avant de cliquer.
-3. **Zoom** — Zoomer (Cmd+) sur les éléments petits (hash, adresses) pendant qu'on en parle.
-4. **Narration** — Ton calme, professionnel, factuel. Pas de superlatifs. Laisser le produit parler.
-5. **Engagement checkbox** — C'est LE moment à mettre en valeur. Pause de 2-3s dessus. C'est ce qui différencie Rebond.
-6. **Vérification de rapport** — Deuxième moment clé. Montrer le hash match visuellement.
+1. **Pacing** — No dead silence. If a transaction takes >5s, cut and resume at the confirmation (clean jump cut).
+2. **Cursor** — Slow, deliberate movements. Circle important elements with the cursor before clicking.
+3. **Zoom** — Zoom in (Cmd+) on small elements (hashes, addresses) while narrating about them.
+4. **Narration** — Calm, professional, factual tone. No superlatives. Let the product speak.
+5. **Engagement checkbox** — This is THE moment to highlight. Pause 2–3s on it. It's what sets Rebond apart.
+6. **Report verification** — Second key moment. Show the hash match visually.

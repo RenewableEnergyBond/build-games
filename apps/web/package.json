@@ -1,5 +1,7 @@
 {
   "name": "@rebond/web",
+  "description": "Nuxt 3 frontend for Rebond — issuer dashboard and public security pages",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
