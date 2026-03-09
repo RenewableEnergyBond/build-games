@@ -197,7 +197,11 @@ contract Seed is Script {
         console.log("Reports anchored:        3");
         console.log("Lifecycle events:        5");
         console.log("");
-        console.log("Update packages/shared/deployments/addresses.json with new platform contract addresses.");
-        console.log("Bond token addresses are registered in BondFactory on-chain (no manual update needed).");
+        console.log(
+            "Update packages/shared/deployments/addresses.json with new platform contract addresses."
+        );
+        console.log(
+            "Bond token addresses are registered in BondFactory on-chain (no manual update needed)."
+        );
     }
 }
