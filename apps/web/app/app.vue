@@ -84,6 +84,25 @@ const navigationItems = [
           <UColorModeButton />
         </div>
       </template>
+
+      <!-- Mobile menu body (rendered inside the toggle panel) -->
+      <template #body>
+        <nav class="flex flex-col items-center justify-center gap-6 py-12 min-h-[calc(100dvh-var(--ui-header-height)*2)]">
+          <UNavigationMenu
+            :items="navigationItems"
+            orientation="vertical"
+            :ui="{ item: 'text-lg' }"
+          />
+          <UButton
+            label="Tokenize"
+            icon="i-lucide-plus-circle"
+            variant="soft"
+            color="primary"
+            size="lg"
+            @click="guardedNavigateTo('/bonds/create')"
+          />
+        </nav>
+      </template>
     </UHeader>
 
     <UMain>
