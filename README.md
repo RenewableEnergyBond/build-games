@@ -1,5 +1,10 @@
 # Rebond — RWA Infrastructure for Tokenized Securities on Avalanche
 
+[![CI](https://github.com/RenewableEnergyBond/build-games/actions/workflows/ci.yml/badge.svg)](https://github.com/RenewableEnergyBond/build-games/actions/workflows/ci.yml)
+[![Deploy](https://github.com/RenewableEnergyBond/build-games/actions/workflows/deploy.yml/badge.svg)](https://github.com/RenewableEnergyBond/build-games/actions/workflows/deploy.yml)
+[![CodeQL](https://github.com/RenewableEnergyBond/build-games/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/RenewableEnergyBond/build-games/actions/workflows/github-code-scanning/codeql)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > Tokenize debt securities. Manage investor whitelists. Publish hash-verified reports. All on Avalanche C-Chain.
 
 Rebond enables issuers to tokenize debt securities (ERC-20 security tokens) on
@@ -99,13 +104,14 @@ pnpm format --check
 
 ## CI
 
-![CI](https://github.com/RenewableEnergyBond/build-games/actions/workflows/ci.yml/badge.svg)
-
 CI runs on every push and pull request to `main`:
 
-- Biome lint + format check
-- `forge build` + `forge test`
-- Nuxt TypeScript type-check
+- **Lint & Format** — Biome check
+- **Smart Contracts** — `forge build` + `forge test`
+- **Type-check** — Nuxt TypeScript verification
+- **Deploy** — Cloudflare Pages (main branch only)
+- **CodeQL** — Static analysis security scanning
+- **Dependabot** — Automated dependency updates
 
 ---
 
