@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const config = useRuntimeConfig();
+  const config = useRuntimeConfig(event);
 
   // biome-ignore lint/complexity/useSimplifiedLogicExpression: clearer as individual checks
   if (!config.r2AccountId || !config.r2AccessKeyId || !config.r2SecretAccessKey) {

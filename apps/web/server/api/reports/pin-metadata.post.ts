@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const config = useRuntimeConfig();
+  const config = useRuntimeConfig(event);
 
   if (!config.pinataJwt) {
     throw createError({
