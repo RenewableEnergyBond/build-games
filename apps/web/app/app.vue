@@ -42,9 +42,7 @@ onMounted(async () => {
  * Only items that are always plain links. "Tokenize" is rendered
  * separately to support guarded navigation (login modal when unauthenticated).
  */
-const navigationItems = [
-  { label: "Securities", to: "/bonds", icon: "i-lucide-compass" },
-];
+const navigationItems = [{ label: "Securities", to: "/bonds", icon: "i-lucide-compass" }];
 </script>
 
 <template>
