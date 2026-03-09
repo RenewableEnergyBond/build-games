@@ -16,9 +16,9 @@ export type ContractName = "BondFactory" | "ReportingAnchor" | "LifecycleEventLo
  */
 export const DEPLOYED_ADDRESSES: Record<NetworkName, Record<ContractName, string>> = {
   fuji: {
-    BondFactory: "0x41B847aa6018c08146C9370C06ce6fA66d49bddE",
-    ReportingAnchor: "0x8b0f9e53f8C5934494d37Db886E944456bD1288C",
-    LifecycleEventLog: "0x5dBB20Cbf5AD4AEA90976E4e04F33EdD59C0c032",
+    BondFactory: "0x16dB2a8a55BD7625c0bb86ECfe59E9E8359dD9D3",
+    ReportingAnchor: "0x260d65c466981B9B1C53fc024d26F21986D12479",
+    LifecycleEventLog: "0xc22233068cC5f8EA83ff78E05acfF41334507C66",
   },
   mainnet: {
     BondFactory: "",
@@ -37,7 +37,7 @@ export const DEPLOYED_ADDRESSES: Record<NetworkName, Record<ContractName, string
  * Value `0n` means "not yet deployed" (falls back to scanning from genesis).
  */
 export const DEPLOYMENT_BLOCK: Record<NetworkName, bigint> = {
-  fuji: 52_389_873n,
+  fuji: 52_532_615n,
   mainnet: 0n,
 };
 

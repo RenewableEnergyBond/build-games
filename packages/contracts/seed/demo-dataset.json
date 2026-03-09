@@ -1,0 +1,156 @@
+{
+  "_comment": "Demo dataset for Rebond Avalanche Build Games 2026 walkthrough video. This file documents the seed data — the actual seeding is performed by script/Seed.s.sol.",
+
+  "bonds": [
+    {
+      "id": "bond-1",
+      "name": "Rebond Green Energy 2028",
+      "symbol": "RGEN28",
+      "maxSupply": "1000000000000000000000000",
+      "_maxSupplyHuman": "1,000,000 tokens (18 decimals)",
+      "metadata": {
+        "nominalValue": 10000,
+        "_nominalValueHuman": "€100.00 (euro cents)",
+        "couponRate": 450,
+        "_couponRateHuman": "4.50% (basis points)",
+        "couponFrequency": 2,
+        "_couponFrequencyHuman": "Semi-annual",
+        "issuanceDate": "2026-01-15",
+        "issuanceDateUnix": 1736899200,
+        "maturityDate": "2028-01-15",
+        "maturityDateUnix": 1831507200
+      },
+      "investors": [
+        {
+          "label": "Institutional Fund Alpha",
+          "address": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "mintAmount": "250000000000000000000000",
+          "_mintHuman": "250,000 tokens"
+        },
+        {
+          "label": "Pension Fund Europa",
+          "address": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "mintAmount": "150000000000000000000000",
+          "_mintHuman": "150,000 tokens"
+        },
+        {
+          "label": "Green Investment Partners",
+          "address": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+          "mintAmount": "100000000000000000000000",
+          "_mintHuman": "100,000 tokens"
+        }
+      ],
+      "reports": [
+        {
+          "id": "report-1a",
+          "name": "ESG Impact Report Q4 2025",
+          "reportType": "ESG",
+          "reportingPeriod": "Q4 2025",
+          "docHash": "0x1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+          "metadataURI": "ipfs://bafkreidemo_green_energy_esg_q4_2025"
+        },
+        {
+          "id": "report-1b",
+          "name": "Financial Performance Report Q4 2025",
+          "reportType": "Financial",
+          "reportingPeriod": "Q4 2025",
+          "docHash": "0x2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a",
+          "metadataURI": "ipfs://bafkreidemo_green_energy_financial_q4_2025"
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "eventType": 0,
+          "_eventLabel": "ISSUANCE_COMPLETED",
+          "docHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "details": "Green Energy Bond 2028 — issuance completed on Avalanche C-Chain. 1,000,000 tokens authorized."
+        },
+        {
+          "eventType": 2,
+          "_eventLabel": "COUPON_SCHEDULED",
+          "docHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "details": "Semi-annual coupon payment scheduled — 4.50% p.a. — next payment date: 2026-07-15."
+        },
+        {
+          "eventType": 1,
+          "_eventLabel": "REPORT_PUBLISHED",
+          "docHash": "0x1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+          "details": "ESG Impact Report Q4 2025 published and anchored on-chain."
+        }
+      ]
+    },
+    {
+      "id": "bond-2",
+      "name": "Rebond Infrastructure 2030",
+      "symbol": "RINF30",
+      "maxSupply": "5000000000000000000000000",
+      "_maxSupplyHuman": "5,000,000 tokens (18 decimals)",
+      "metadata": {
+        "nominalValue": 100000,
+        "_nominalValueHuman": "€1,000.00 (euro cents)",
+        "couponRate": 375,
+        "_couponRateHuman": "3.75% (basis points)",
+        "couponFrequency": 4,
+        "_couponFrequencyHuman": "Quarterly",
+        "issuanceDate": "2026-03-01",
+        "issuanceDateUnix": 1740787200,
+        "maturityDate": "2030-03-01",
+        "maturityDateUnix": 1898150400
+      },
+      "investors": [
+        {
+          "label": "Sovereign Wealth Fund Nordic",
+          "address": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "mintAmount": "1000000000000000000000000",
+          "_mintHuman": "1,000,000 tokens"
+        },
+        {
+          "label": "Infrastructure Capital LLC",
+          "address": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+          "mintAmount": "500000000000000000000000",
+          "_mintHuman": "500,000 tokens"
+        }
+      ],
+      "reports": [
+        {
+          "id": "report-2a",
+          "name": "Infrastructure Project Status Report Q1 2026",
+          "reportType": "Performance",
+          "reportingPeriod": "Q1 2026",
+          "docHash": "0x3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b",
+          "metadataURI": "ipfs://bafkreidemo_infra_status_q1_2026"
+        }
+      ],
+      "lifecycleEvents": [
+        {
+          "eventType": 0,
+          "_eventLabel": "ISSUANCE_COMPLETED",
+          "docHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "details": "Infrastructure Bond 2030 — issuance completed. 5,000,000 tokens authorized, quarterly coupon at 3.75%."
+        },
+        {
+          "eventType": 3,
+          "_eventLabel": "PAYMENT_CONFIRMED",
+          "docHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "details": "First quarterly coupon payment confirmed — Q1 2026 — 3.75% p.a. pro-rata."
+        }
+      ]
+    }
+  ],
+
+  "_kpiSummary": {
+    "securitiesTokenized": 2,
+    "investorsWhitelisted": 4,
+    "uniqueInvestorAddresses": 4,
+    "reportAnchors": 3,
+    "lifecycleEvents": 5,
+    "uniqueActorAddresses": "deployer (issuer for both bonds)"
+  },
+
+  "_notes": [
+    "All investor addresses are Hardhat/Anvil default accounts — replace with real Fuji test wallets before seeding.",
+    "docHash values for reports are deterministic placeholders — replace with real keccak256 hashes if uploading actual PDFs.",
+    "metadataURI values are IPFS placeholders — replace with real Pinata CIDs after uploading metadata JSON.",
+    "For the video walkthrough, plan to upload 1-2 real reports via the UI to demonstrate the full flow live."
+  ]
+}
