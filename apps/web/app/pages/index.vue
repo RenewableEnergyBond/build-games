@@ -56,13 +56,13 @@
 
         <!-- CTAs -->
         <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <NuxtLink
-            to="/bonds/create"
-            class="inline-flex items-center gap-2 rounded-full bg-gold-400 hover:bg-gold-300 text-rebond-950 font-semibold px-7 py-3.5 text-sm transition-colors"
+          <button
+            class="inline-flex items-center gap-2 rounded-full bg-gold-400 hover:bg-gold-300 text-rebond-950 font-semibold px-7 py-3.5 text-sm transition-colors cursor-pointer"
+            @click="guardedNavigateTo('/bonds/create')"
           >
             Tokenize now
             <UIcon name="i-lucide-arrow-right" class="size-4" />
-          </NuxtLink>
+          </button>
           <NuxtLink
             to="/bonds"
             class="inline-flex items-center gap-2 rounded-full border border-rebond-600 hover:border-rebond-400 text-rebond-100 hover:text-white px-7 py-3.5 text-sm transition-colors"
@@ -261,13 +261,13 @@
           From configuration to on-chain deployment in minutes — no intermediary required.
         </p>
         <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <NuxtLink
-            to="/bonds/create"
-            class="inline-flex items-center gap-2 rounded-full bg-gold-400 hover:bg-gold-300 text-rebond-950 font-semibold px-7 py-3.5 text-sm transition-colors"
+          <button
+            class="inline-flex items-center gap-2 rounded-full bg-gold-400 hover:bg-gold-300 text-rebond-950 font-semibold px-7 py-3.5 text-sm transition-colors cursor-pointer"
+            @click="guardedNavigateTo('/bonds/create')"
           >
             Tokenize now
             <UIcon name="i-lucide-arrow-right" class="size-4" />
-          </NuxtLink>
+          </button>
           <NuxtLink
             to="/bonds"
             class="inline-flex items-center gap-2 rounded-full border border-neutral-300 dark:border-neutral-700 hover:border-rebond-400 text-neutral-700 dark:text-neutral-300 hover:text-rebond-700 dark:hover:text-rebond-300 px-7 py-3.5 text-sm transition-colors"
@@ -282,6 +282,8 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
+
+const { guardedNavigateTo } = useAuthGuard();
 
 const glitchWords = ["verify.", "trust.", "audit."] as const;
 const currentIndex = ref(0);

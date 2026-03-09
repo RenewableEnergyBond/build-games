@@ -31,6 +31,7 @@ useSeoMeta({
  * of LoginButton vs UserMenu in the header.
  */
 const { isAuthenticated, checkSession } = useAuth();
+const { guardedNavigateTo } = useAuthGuard();
 
 onMounted(async () => {
   await checkSession();
@@ -38,10 +39,11 @@ onMounted(async () => {
 
 /**
  * Main navigation items.
+ * Only items that are always plain links. "Tokenize" is rendered
+ * separately to support guarded navigation (login modal when unauthenticated).
  */
 const navigationItems = [
   { label: "Securities", to: "/bonds", icon: "i-lucide-compass" },
-  { label: "Tokenize", to: "/bonds/create", icon: "i-lucide-plus-circle" },
 ];
 </script>
 
@@ -63,7 +65,16 @@ const navigationItems = [
         </div>
       </template>
 
-      <UNavigationMenu :items="navigationItems" />
+      <div class="flex items-center gap-1">
+        <UNavigationMenu :items="navigationItems" />
+        <UButton
+          label="Tokenize"
+          icon="i-lucide-plus-circle"
+          variant="link"
+          color="neutral"
+          @click="guardedNavigateTo('/bonds/create')"
+        />
+      </div>
 
       <template #right>
         <div class="flex items-center gap-2">

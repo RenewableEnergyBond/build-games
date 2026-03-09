@@ -40,6 +40,7 @@ Issuers tokenize ERC-20 securities, manage investor whitelists, and publish hash
 ## Frontend
 
 - **Auth**: Privy headless JS SDK (`@privy-io/js-sdk-core`) → `plugins/privy.client.ts` → `composables/useAuth.ts`
+- **Auth guard**: `useAuthGuard().guardedNavigateTo(route)` — opens login modal when unauthenticated, then redirects after login. Backed by `useLoginModal` (global modal state + pending redirect).
 - **Blockchain**: viem v2 direct (no wagmi) → `composables/useViemClients.ts`
 - **UI**: Nuxt UI v4 components. Components never call Privy or viem directly — always through composables.
 - **Design system**: primary = `rebond` (teal #236476), secondary = `green-rebond` (#4a9f6d), accent = `gold` (#FDC500). Fonts: Space Grotesk (sans) + Roboto Slab (serif).

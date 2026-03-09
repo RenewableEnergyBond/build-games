@@ -101,10 +101,17 @@ call Privy or viem directly.
 ```
 plugins/privy.client.ts        → initialises Privy SDK ($privy)
 composables/useAuth.ts         → reactive auth state, email OTP + wallet SIWE
+composables/useLoginModal.ts   → global login modal state + pending redirect
+composables/useAuthGuard.ts    → guarded navigation (login-then-redirect)
 ```
 
 - `useAuth()` exposes `isAuthenticated`, `walletAddress`, `user`, login/logout actions
 - Session is restored on mount via `checkSession()`
+- `useAuthGuard().guardedNavigateTo(route)` — if authenticated, navigates directly;
+  if not, opens the login modal and redirects after successful authentication
+- `useLoginModal()` — shared reactive state driving `LoginButton`'s modal from any component
+- Auth middleware (`middleware/auth.ts`) acts as a safety net for direct URL access,
+  showing a toast and redirecting to `/`
 
 ### Blockchain Layer
 

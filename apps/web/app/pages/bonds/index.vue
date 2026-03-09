@@ -17,6 +17,7 @@ import type { BondSummary } from "@rebond/shared";
 import { formatUnits } from "viem";
 
 const { walletAddress, isAuthenticated } = useAuth();
+const { guardedNavigateTo } = useAuthGuard();
 const { fetchAllBondSummaries } = useBondFactory();
 const { network } = useSharedAddresses();
 
@@ -143,14 +144,13 @@ function isOwnBond(bond: BondSummary): boolean {
           Explore tokenized securities on {{ chainConfig.name }}.
         </p>
       </div>
-      <NuxtLink v-if="isAuthenticated" to="/bonds/create">
-        <UButton
-          label="Tokenize"
-          icon="i-lucide-plus"
-          color="primary"
-          size="lg"
-        />
-      </NuxtLink>
+      <UButton
+        label="Tokenize"
+        icon="i-lucide-plus"
+        color="primary"
+        size="lg"
+        @click="guardedNavigateTo('/bonds/create')"
+      />
     </div>
 
     <!-- Search & filter bar -->
@@ -207,14 +207,13 @@ function isOwnBond(bond: BondSummary): boolean {
       <p class="text-muted max-w-sm mb-6">
         Be the first to tokenize a debt security on {{ chainConfig.name }}.
       </p>
-      <NuxtLink v-if="isAuthenticated" to="/bonds/create">
-        <UButton
-          label="Tokenize your first security"
-          icon="i-lucide-plus"
-          color="primary"
-          size="lg"
-        />
-      </NuxtLink>
+      <UButton
+        label="Tokenize your first security"
+        icon="i-lucide-plus"
+        color="primary"
+        size="lg"
+        @click="guardedNavigateTo('/bonds/create')"
+      />
     </div>
 
     <!-- Empty state — search/filter returned nothing -->

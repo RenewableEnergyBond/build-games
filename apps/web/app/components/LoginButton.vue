@@ -13,16 +13,26 @@
 <script setup lang="ts">
 const { sendEmailCode, loginWithEmailCode, emailLoginStep, authError, loginWithWallet, isLoading } =
   useAuth();
+const { isLoginModalOpen, consumePendingRedirect } = useLoginModal();
 
-const isOpen = ref(false);
 const emailInput = ref("");
 const codeInput = ref("");
 
-/** Open the login modal. */
+/** Open the login modal (can be triggered via button click or useAuthGuard). */
 function open() {
-  isOpen.value = true;
+  isLoginModalOpen.value = true;
   emailInput.value = "";
   codeInput.value = "";
+}
+
+/**
+ * Handle post-login redirect if a pending route was set by useAuthGuard.
+ */
+async function handlePostLoginRedirect(): Promise<void> {
+  const redirectTo = consumePendingRedirect();
+  if (redirectTo) {
+    await navigateTo(redirectTo);
+  }
 }
 
 /** Handle email form submission — sends OTP. */
@@ -36,7 +46,8 @@ async function handleVerifyCode() {
   if (!codeInput.value) return;
   const success = await loginWithEmailCode(codeInput.value);
   if (success) {
-    isOpen.value = false;
+    isLoginModalOpen.value = false;
+    await handlePostLoginRedirect();
   }
 }
 
@@ -53,7 +64,8 @@ async function handleWalletLogin() {
 
   const success = await loginWithWallet(ethereum);
   if (success) {
-    isOpen.value = false;
+    isLoginModalOpen.value = false;
+    await handlePostLoginRedirect();
   }
 }
 
@@ -77,7 +89,7 @@ defineExpose({ open });
       @click="open"
     />
 
-    <UModal v-model:open="isOpen">
+    <UModal v-model:open="isLoginModalOpen">
       <template #content>
         <div class="p-6 space-y-6">
           <!-- Header -->
