@@ -53,7 +53,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 **Scope** maps to the monorepo package: `contracts`, `web`, `shared`, `ci`, `docs`.
 
 **Examples**:
-- `feat(contracts): add BondToken with whitelist and bond metadata`
+- `feat(contracts): add BondToken with whitelist and RWA metadata`
 - `test(contracts): ownership-based access control on LifecycleEventLog`
 - `fix(web): display correct actor address in event timeline`
 - `chore(ci): add Foundry test job to GitHub Actions`

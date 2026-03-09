@@ -1,11 +1,14 @@
 # @rebond/contracts
 
-Solidity smart contracts for the Rebond platform, deployed on Avalanche C-Chain.
+Solidity smart contracts for Rebond RWA infrastructure, deployed on Avalanche C-Chain.
 
 ## Contracts
 
 | Contract | Description |
 |---|---|
+| `BondFactory.sol` | Tokenizes security tokens, enforces issuer engagement, maintains registry |
+| `BondToken.sol` | ERC-20 security token with whitelist, pausable, RWA metadata (per-security) |
+| `ReportingAnchor.sol` | Stores keccak256 hash + metadata URI for hash-verified reporting |
 | `LifecycleEventLog.sol` | Typed lifecycle event recording (auth via BondToken.owner()) |
 
 > See [docs/architecture.md](../../docs/architecture.md) for the full contract design.

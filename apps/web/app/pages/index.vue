@@ -1,25 +1,26 @@
 <!--
-  Landing page — Rebond Bond Tokenisation Platform.
+  Landing page — Rebond RWA Infrastructure on Avalanche.
 
-  Vision: "Rebond makes bond issuance simple, transparent, and verifiable — on Avalanche."
+  Vision: "Tokenize debt securities with verifiable reporting — on Avalanche."
   Target: mid-market issuers (€5M–€50M) — corporates, project finance vehicles,
           renewable energy operators.
 
   Structure:
-    1. Hero: dark teal bg, grid texture, gold "verify.", custom CTAs
-    2. Stats strip: dark rebond-950, four architectural proof points
-    3. Problem: teal-tinted, left-accent pain cards
+    1. Hero: dark teal bg, grid texture, gold "verify./trust." glitch, CTAs
+    2. Value strip: dark rebond-950, four benefit-oriented badges with gold icons
+    3. Why Rebond: three benefit cards — verifiable, mid-market, audit trail
     4. Capabilities: bento grid — asymmetric 2+1 / 1+2 layout, primary as surface fill
-    5. How it works: numbered step badges, green-tinted section
-    6. Trust signals: full primary teal bg (rebond-700), inverted — premium finish
-    7. Compliance: clean centered, RebondWordmark
+    5. How it works: panel grid with large step numbers, subtle teal tint
+    6. Built for trust: full primary teal bg, three architectural guarantees
+    7. Final CTA: clean centered, repeated call-to-action
 
   Design direction (2026):
     - Hero: dark brand surface, subtle grid texture, radial glow — bold institutional fintech
     - Bento grid layout for capabilities — asymmetric cards, primary teal as fill
-    - Full-bleed primary teal for trust signals — inverted, premium finish
+    - Full-bleed primary teal for trust section — inverted, premium finish
     - Gold as the primary CTA accent and highlight colour
     - Primary colour used as surface fill, not just icon tints
+    - Regulatory notice moved to global footer
 -->
 <template>
   <div>
@@ -37,20 +38,20 @@
         <!-- Status pill -->
         <div class="inline-flex items-center gap-2 rounded-full border border-rebond-700 bg-rebond-800/70 px-4 py-1.5 text-xs font-medium text-rebond-200 mb-10 backdrop-blur-sm">
           <span class="size-1.5 rounded-full bg-green-rebond-400 animate-pulse" />
-          Bond tokenisation platform · Avalanche C-Chain
+          RWA Infrastructure · Live on Avalanche Fuji
         </div>
 
         <!-- Main heading -->
         <h1 class="text-4xl sm:text-5xl lg:text-[4.5rem] font-bold text-white tracking-tight leading-[1.05]">
-          Bond issuance that<br />
-          investors can <span class="glitch-wrapper text-gold-400" :data-text="glitchWord"><span :class="{ 'glitch-active': isGlitching }">{{ glitchWord }}</span></span>
+          Tokenized securities<br />
+          anyone can <span class="glitch-wrapper text-gold-400" :data-text="glitchWord"><span :class="{ 'glitch-active': isGlitching }">{{ glitchWord }}</span></span>
         </h1>
 
         <!-- Description -->
         <p class="mt-6 text-lg text-rebond-200 max-w-2xl mx-auto leading-relaxed">
-          <RebondWordmark :inverted="true" /> lets mid-market issuers deploy tokenised bonds on
-          Avalanche, manage their investor whitelist, and publish structured reporting with
-          cryptographic integrity — no custodian, no CSD, no intermediary.
+          Tokenize debt securities, manage your investor whitelist, and anchor
+          verifiable reports on-chain — all from one interface, on Avalanche.
+          <span class="text-rebond-100 font-medium">No custodian. No CSD. No intermediary.</span>
         </p>
 
         <!-- CTAs -->
@@ -59,65 +60,56 @@
             to="/bonds/create"
             class="inline-flex items-center gap-2 rounded-full bg-gold-400 hover:bg-gold-300 text-rebond-950 font-semibold px-7 py-3.5 text-sm transition-colors"
           >
-            Start issuing
+            Tokenize now
             <UIcon name="i-lucide-arrow-right" class="size-4" />
           </NuxtLink>
           <NuxtLink
             to="/bonds"
             class="inline-flex items-center gap-2 rounded-full border border-rebond-600 hover:border-rebond-400 text-rebond-100 hover:text-white px-7 py-3.5 text-sm transition-colors"
           >
-            Explore bonds
+            Explore securities
             <UIcon name="i-lucide-landmark" class="size-4" />
           </NuxtLink>
         </div>
       </div>
     </section>
 
-    <!-- ── Stats strip ────────────────────────────────────────────────── -->
+    <!-- ── Value strip ────────────────────────────────────────────────── -->
     <section class="bg-rebond-950 border-b border-rebond-800">
-      <div class="mx-auto max-w-5xl px-4 py-4">
-        <div class="flex flex-col sm:flex-row items-center justify-center divide-y sm:divide-y-0 sm:divide-x divide-rebond-800">
-          <div v-for="stat in statsStrip" :key="stat.label" class="px-8 py-3 text-center">
-            <p class="text-[10px] uppercase tracking-widest text-rebond-500 mb-0.5">{{ stat.label }}</p>
-            <p class="text-sm font-semibold text-white">{{ stat.value }}</p>
+      <div class="mx-auto max-w-5xl px-4 py-5">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-10">
+          <div v-for="badge in valueBadges" :key="badge.text" class="flex items-center gap-2.5 text-sm text-rebond-300">
+            <UIcon :name="badge.icon" class="size-4 text-gold-400 shrink-0" />
+            <span>{{ badge.text }}</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ── Problem statement ───────────────────────────────────────────── -->
-    <section class="bg-rebond-50/60 dark:bg-rebond-950/20 border-b border-rebond-100 dark:border-rebond-900 py-20">
-      <div class="mx-auto max-w-5xl px-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          <div>
-            <UBadge label="The problem" variant="subtle" icon="i-lucide-alert-circle" size="sm" class="mb-5" />
-            <h2 class="text-3xl font-bold text-primary-800 dark:text-primary-200 leading-snug">
-              Bond reporting is still<br />a black box.
-            </h2>
-            <p class="mt-5 text-base text-muted leading-relaxed">
-              Investors receive periodic PDFs — when they receive anything at all. There is no way
-              to independently verify data integrity, and green bonds in particular suffer a
-              well-documented reporting gap between what is promised and what is published.
-            </p>
-            <p class="mt-3 text-base text-muted leading-relaxed">
-              Mid-market issuers in the €5M–€50M range face disproportionate overhead from
-              custodians, CSDs, and compliance intermediaries — infrastructure designed for deals
-              ten times their size.
-            </p>
-          </div>
-          <div class="flex flex-col gap-3">
-            <div
-              v-for="pain in painPoints"
-              :key="pain.label"
-              class="flex items-start gap-4 rounded-xl border border-rebond-100 dark:border-rebond-800 bg-white dark:bg-rebond-900/40 px-5 py-4 border-l-4"
-              :style="{ borderLeftColor: pain.accentColor }"
-            >
-              <UIcon :name="pain.icon" :class="['mt-0.5 shrink-0 size-5', pain.iconColorClass]" />
-              <div>
-                <p class="text-sm font-semibold text-neutral-900 dark:text-white">{{ pain.label }}</p>
-                <p class="text-xs text-muted mt-0.5 leading-relaxed">{{ pain.description }}</p>
-              </div>
+    <!-- ── Why Rebond ──────────────────────────────────────────────────── -->
+    <section class="py-20 px-4">
+      <div class="mx-auto max-w-5xl">
+        <div class="text-center mb-14">
+          <UBadge label="Why Rebond" variant="subtle" icon="i-lucide-sparkles" size="sm" class="mb-4" />
+          <h2 class="text-3xl font-bold text-neutral-900 dark:text-white">
+            RWA infrastructure that puts transparency first
+          </h2>
+          <p class="mt-3 text-base text-muted max-w-xl mx-auto">
+            Rebond replaces opaque PDF reporting with cryptographic proof —
+            and heavy intermediary infrastructure with direct on-chain tokenization.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div
+            v-for="benefit in benefits"
+            :key="benefit.title"
+            class="group relative rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-8 transition-all hover:border-rebond-300 dark:hover:border-rebond-700 hover:shadow-lg hover:shadow-rebond-500/5"
+          >
+            <div :class="['inline-flex items-center justify-center size-11 rounded-xl mb-5', benefit.iconBgClass]">
+              <UIcon :name="benefit.icon" class="size-5 text-white" />
             </div>
+            <h3 class="text-base font-semibold text-neutral-900 dark:text-white">{{ benefit.title }}</h3>
+            <p class="mt-2 text-sm text-muted leading-relaxed">{{ benefit.description }}</p>
           </div>
         </div>
       </div>
@@ -127,12 +119,12 @@
     <section id="features" class="py-20 px-4">
       <div class="mx-auto max-w-5xl">
         <div class="text-center mb-12">
-          <UBadge label="Capabilities" variant="subtle" icon="i-lucide-layers" size="sm" class="mb-4" />
+          <UBadge label="Platform" variant="subtle" icon="i-lucide-layers" size="sm" class="mb-4" />
           <h2 class="text-3xl font-bold text-neutral-900 dark:text-white">
-            A complete issuer toolkit
+            Full-stack RWA infrastructure
           </h2>
           <p class="mt-2 text-base text-muted max-w-xl mx-auto">
-            Four integrated capabilities — from deployment to lifecycle reporting — in a single guided interface.
+            Four integrated modules — from tokenization to lifecycle reporting — in one guided interface.
           </p>
         </div>
 
@@ -143,14 +135,14 @@
             <div class="inline-flex items-center justify-center size-11 rounded-xl bg-rebond-700 text-white mb-5 shrink-0">
               <UIcon name="i-lucide-coins" class="size-5" />
             </div>
-            <h3 class="text-lg font-bold text-rebond-900 dark:text-white">Deploy a tokenised bond</h3>
+            <h3 class="text-lg font-bold text-rebond-900 dark:text-white">Tokenize a debt security</h3>
             <p class="mt-2 text-sm text-muted leading-relaxed flex-1">
-              Configure your bond instrument — nominal value, coupon, maturity — and deploy an
-              ERC-20 security token on Avalanche C-Chain in minutes. Metadata lives on-chain, permanently.
+              Configure your instrument — nominal value, coupon, maturity — and deploy an
+              ERC-20 security token on Avalanche C-Chain in minutes. On-chain metadata, permanent record.
             </p>
             <div class="mt-6 flex flex-wrap gap-2">
               <span
-                v-for="tag in ['ERC-20', 'Max supply', 'Bond metadata', 'Pausable']"
+                v-for="tag in ['ERC-20', 'Max supply', 'RWA metadata', 'Pausable']"
                 :key="tag"
                 class="text-xs bg-rebond-100 dark:bg-rebond-900 text-rebond-700 dark:text-rebond-300 px-3 py-1 rounded-full"
               >
@@ -188,10 +180,10 @@
             <div class="inline-flex items-center justify-center size-11 rounded-xl bg-rebond-700 mb-5 shrink-0">
               <UIcon name="i-lucide-activity" class="size-5 text-white" />
             </div>
-            <h3 class="text-lg font-bold text-white">Trace the bond lifecycle</h3>
+            <h3 class="text-lg font-bold text-white">Full lifecycle on-chain</h3>
             <p class="mt-2 text-sm text-rebond-300 leading-relaxed flex-1">
-              Record typed milestones on-chain: issuance, coupons, payments, maturity. An immutable,
-              publicly readable audit trail that persists as long as Avalanche does.
+              Record typed milestones on-chain: issuance, coupons, payments, maturity. An immutable
+              audit trail, publicly readable, that lives as long as Avalanche does.
             </p>
             <div class="mt-6 flex flex-wrap gap-2">
               <span
@@ -208,27 +200,27 @@
     </section>
 
     <!-- ── How it works ──────────────────────────────────────────────────── -->
-    <section id="how-it-works" class="bg-green-rebond-50/40 dark:bg-green-rebond-950/10 border-y border-green-rebond-100 dark:border-green-rebond-900 py-20">
-      <div class="mx-auto max-w-5xl px-4">
-        <div class="text-center mb-12">
-          <UBadge label="How it works" variant="subtle" color="secondary" icon="i-lucide-map" size="sm" class="mb-4" />
+    <section id="how-it-works" class="py-20 px-4 bg-rebond-50/30 dark:bg-rebond-950/10 border-y border-rebond-100 dark:border-rebond-900">
+      <div class="mx-auto max-w-5xl">
+        <div class="text-center mb-14">
+          <UBadge label="How it works" variant="subtle" color="secondary" icon="i-lucide-route" size="sm" class="mb-4" />
           <h2 class="text-3xl font-bold text-neutral-900 dark:text-white">
-            From intent to issuance in four steps
+            From sign-in to tokenization in minutes
           </h2>
-          <p class="mt-2 text-base text-muted">
-            No MetaMask required — email login via Privy creates your wallet automatically.
+          <p class="mt-2 text-base text-muted max-w-lg mx-auto">
+            No MetaMask. No seed phrase. Just your email.
           </p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-neutral-200 dark:bg-neutral-800 rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800">
           <div
             v-for="(step, index) in steps"
             :key="step.title"
-            class="flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/60 p-6"
+            class="bg-white dark:bg-neutral-900 p-7 flex flex-col"
           >
-            <span :class="['inline-flex items-center justify-center size-8 rounded-full text-xs font-bold mb-4 shrink-0 self-start', step.badgeClass]">
-              {{ index + 1 }}
+            <span class="text-3xl font-black text-rebond-200 dark:text-rebond-800 mb-4 font-sans">
+              {{ String(index + 1).padStart(2, '0') }}
             </span>
-            <UIcon :name="step.icon" :class="['size-6 mb-3', step.iconColorClass]" />
+            <UIcon :name="step.icon" :class="['size-5 mb-3', step.iconColorClass]" />
             <h3 class="text-sm font-semibold text-neutral-900 dark:text-white">{{ step.title }}</h3>
             <p class="text-xs text-muted mt-1.5 leading-relaxed">{{ step.description }}</p>
           </div>
@@ -236,28 +228,54 @@
       </div>
     </section>
 
-    <!-- ── Trust signals — full primary fill ────────────────────────────── -->
-    <section class="bg-rebond-700 dark:bg-rebond-900 py-16">
-      <div class="mx-auto max-w-5xl px-4 grid grid-cols-1 sm:grid-cols-3 gap-10 text-center">
-        <div v-for="signal in trustSignals" :key="signal.label">
-          <div :class="['inline-flex items-center justify-center size-12 rounded-xl mb-4', signal.iconBgClass]">
-            <UIcon :name="signal.icon" class="size-6 text-white" />
+    <!-- ── Built for trust ──────────────────────────────────────────────── -->
+    <section class="bg-rebond-700 dark:bg-rebond-900 py-20">
+      <div class="mx-auto max-w-5xl px-4">
+        <div class="text-center mb-12">
+          <h2 class="text-2xl font-bold text-white">
+            Built for institutional-grade RWA
+          </h2>
+          <p class="mt-2 text-sm text-rebond-200 max-w-md mx-auto">
+            Open-source contracts. No admin keys. No platform lock-in. Fully sovereign.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+          <div v-for="signal in trustSignals" :key="signal.label" class="flex flex-col items-center">
+            <div :class="['inline-flex items-center justify-center size-14 rounded-2xl mb-5', signal.iconBgClass]">
+              <UIcon :name="signal.icon" class="size-6 text-white" />
+            </div>
+            <p class="text-sm font-semibold text-white">{{ signal.label }}</p>
+            <p class="text-xs text-rebond-200 mt-2 leading-relaxed max-w-[240px]">{{ signal.description }}</p>
           </div>
-          <p class="text-sm font-semibold text-white">{{ signal.label }}</p>
-          <p class="text-xs text-rebond-200 mt-1.5 leading-relaxed">{{ signal.description }}</p>
         </div>
       </div>
     </section>
 
-    <!-- ── Compliance notice ───────────────────────────────────────────── -->
-    <section class="mx-auto max-w-3xl px-4 py-16 text-center">
-      <UBadge label="Regulatory notice" variant="subtle" icon="i-lucide-scale" size="sm" />
-      <p class="mt-3 text-sm text-muted leading-relaxed">
-        <RebondWordmark /> is a <strong class="text-neutral-700 dark:text-neutral-300">technical tool for issuers</strong>.
-        The issuer bears full regulatory responsibility and explicitly accepts this obligation
-        before deploying any token contract. <RebondWordmark /> does not handle KYC, prospectus
-        filing, distribution, secondary trading, settlement, or custody.
-      </p>
+    <!-- ── Final CTA ───────────────────────────────────────────────────── -->
+    <section class="py-20 px-4">
+      <div class="mx-auto max-w-2xl text-center">
+        <h2 class="text-3xl font-bold text-neutral-900 dark:text-white">
+          Ready to tokenize your first security?
+        </h2>
+        <p class="mt-3 text-base text-muted">
+          From configuration to on-chain deployment in minutes — no intermediary required.
+        </p>
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <NuxtLink
+            to="/bonds/create"
+            class="inline-flex items-center gap-2 rounded-full bg-gold-400 hover:bg-gold-300 text-rebond-950 font-semibold px-7 py-3.5 text-sm transition-colors"
+          >
+            Tokenize now
+            <UIcon name="i-lucide-arrow-right" class="size-4" />
+          </NuxtLink>
+          <NuxtLink
+            to="/bonds"
+            class="inline-flex items-center gap-2 rounded-full border border-neutral-300 dark:border-neutral-700 hover:border-rebond-400 text-neutral-700 dark:text-neutral-300 hover:text-rebond-700 dark:hover:text-rebond-300 px-7 py-3.5 text-sm transition-colors"
+          >
+            Explore securities
+          </NuxtLink>
+        </div>
+      </div>
     </section>
   </div>
 </template>
@@ -265,7 +283,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
 
-const glitchWords = ["verify.", "trust."] as const;
+const glitchWords = ["verify.", "trust.", "audit."] as const;
 const currentIndex = ref(0);
 const isGlitching = ref(false);
 const glitchWord = computed(() => glitchWords[currentIndex.value]);
@@ -288,16 +306,15 @@ onUnmounted(() => {
   if (glitchInterval) clearInterval(glitchInterval);
 });
 
-interface StatStrip {
-  label: string;
-  value: string;
+interface ValueBadge {
+  icon: string;
+  text: string;
 }
 
-interface PainPoint {
+interface Benefit {
   icon: string;
-  iconColorClass: string;
-  accentColor: string;
-  label: string;
+  iconBgClass: string;
+  title: string;
   description: string;
 }
 
@@ -316,94 +333,93 @@ interface TrustSignal {
   description: string;
 }
 
-const statsStrip: StatStrip[] = [
-  { label: "Network", value: "Avalanche C-Chain" },
-  { label: "Token standard", value: "ERC-20 security token" },
-  { label: "Documents", value: "100% off-chain, hash-anchored" },
-  { label: "Auth", value: "Email → wallet via Privy" },
+const valueBadges: ValueBadge[] = [
+  { icon: "i-lucide-landmark", text: "ERC-20 security tokens" },
+  { icon: "i-lucide-fingerprint", text: "Hash-verified reporting" },
+  { icon: "i-lucide-globe", text: "Fully on-chain audit trail" },
+  { icon: "i-lucide-zap", text: "Avalanche C-Chain" },
 ];
 
-const painPoints: PainPoint[] = [
+const benefits: Benefit[] = [
   {
-    icon: "i-lucide-eye-off",
-    iconColorClass: "text-rose-500",
-    accentColor: "#f43f5e",
-    label: "No verifiable reporting",
+    icon: "i-lucide-shield-check",
+    iconBgClass: "bg-rebond-700",
+    title: "Verifiable by design",
     description:
-      "Investors cannot independently check whether a published document is authentic or has been modified.",
+      "Every report is hash-anchored on-chain. Investors, auditors, and regulators can verify document integrity independently — zero trust required.",
   },
   {
-    icon: "i-lucide-building-2",
-    iconColorClass: "text-rose-400",
-    accentColor: "#fb7185",
-    label: "Infrastructure built for large deals",
+    icon: "i-lucide-zap",
+    iconBgClass: "bg-green-rebond-600",
+    title: "RWA without the overhead",
     description:
-      "Custodians, CSDs, and intermediaries are designed for €500M+ transactions — not the €5M–€50M mid-market range.",
+      "No custodian fees, no CSD, no six-month setup. Tokenize a debt security and deploy it on-chain in minutes, not months.",
   },
   {
-    icon: "i-lucide-leaf",
-    iconColorClass: "text-green-rebond-500",
-    accentColor: "#4a9f6d",
-    label: "Green bond greenwashing risk",
-    description: "ESG commitments without cryptographic traceability are unverifiable claims.",
+    icon: "i-lucide-eye",
+    iconBgClass: "bg-gold-600",
+    title: "Immutable audit trail",
+    description:
+      "Lifecycle milestones — issuance, coupons, payments, maturity — recorded on-chain. Transparent, public, permanent.",
   },
 ];
 
 const steps: Step[] = [
   {
-    icon: "i-lucide-wallet",
+    icon: "i-lucide-mail",
     iconColorClass: "text-secondary-500 dark:text-secondary-400",
     badgeClass: "bg-secondary-100 dark:bg-secondary-900 text-secondary-700 dark:text-secondary-300",
-    title: "Connect your wallet",
+    title: "Sign in with email",
     description:
-      "Log in with your email — Privy creates a non-custodial wallet automatically. No MetaMask or seed phrase required.",
+      "Privy creates a secure wallet for you automatically. No browser extension, no seed phrase.",
   },
   {
     icon: "i-lucide-settings-2",
     iconColorClass: "text-primary-600 dark:text-primary-400",
     badgeClass: "bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300",
-    title: "Configure your bond",
+    title: "Define your security",
     description:
-      "Fill in the guided form: name, symbol, nominal value, coupon rate, maturity date, and max supply.",
+      "Name, symbol, nominal value, coupon rate, maturity — a guided form handles the details.",
   },
   {
     icon: "i-lucide-rocket",
     iconColorClass: "text-primary-600 dark:text-primary-400",
     badgeClass: "bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300",
-    title: "Deploy on Avalanche",
+    title: "Tokenize on Avalanche",
     description:
-      "Accept the regulatory engagement and deploy your ERC-20 security token in a single on-chain transaction.",
+      "Accept the regulatory engagement, confirm the transaction, and your ERC-20 security token is live on C-Chain.",
   },
   {
     icon: "i-lucide-file-check-2",
     iconColorClass: "text-gold-600 dark:text-gold-400",
     badgeClass: "bg-gold-100 dark:bg-gold-900/30 text-gold-700 dark:text-gold-300",
-    title: "Report and trace",
+    title: "Report & trace",
     description:
-      "Publish structured reports with on-chain hash anchoring and record lifecycle milestones as they occur.",
+      "Anchor report hashes, record lifecycle events. An immutable audit trail, publicly readable.",
   },
 ];
 
 const trustSignals: TrustSignal[] = [
   {
-    icon: "i-lucide-zap",
+    icon: "i-lucide-mountain",
     iconBgClass: "bg-rebond-600",
-    label: "Avalanche C-Chain",
-    description: "Sub-second finality on a production-grade, EVM-compatible network.",
+    label: "Avalanche-native",
+    description:
+      "Sub-second finality on C-Chain. Production-grade, EVM-compatible, purpose-built for tokenized financial instruments.",
   },
   {
-    icon: "i-lucide-lock-keyhole",
+    icon: "i-lucide-hard-drive",
     iconBgClass: "bg-green-rebond-600",
-    label: "Documents never on-chain",
+    label: "Privacy-preserving",
     description:
-      "Only the keccak256 hash is anchored. Your files stay where you choose to store them.",
+      "Only the keccak256 hash lives on-chain. Documents stay off-chain — your storage, your rules.",
   },
   {
     icon: "i-lucide-key-round",
     iconBgClass: "bg-gold-600",
-    label: "You own your contract",
+    label: "Fully sovereign",
     description:
-      "BondToken.owner() is your wallet. No admin keys, no platform override, no lock-in.",
+      "Your wallet deploys the contract. Your wallet owns it. No admin keys, no override, no rent-seeking.",
   },
 ];
 </script>

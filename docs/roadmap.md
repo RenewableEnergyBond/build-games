@@ -28,7 +28,7 @@ upgraded standard.
 
 ## 2. Dedicated Avalanche L1
 
-**Motivation**: As Rebond scales to multiple issuers and live bond portfolios, enterprise-grade
+**Motivation**: As Rebond scales to multiple issuers and live securities portfolios, enterprise-grade
 requirements emerge that a shared public network cannot fully satisfy:
 
 - **Network-level permissioning** — restrict the validator set to known, regulated entities
@@ -37,7 +37,7 @@ requirements emerge that a shared public network cannot fully satisfy:
   budget planning
 - **SLA guarantees** — uptime commitments not achievable on a shared public network
 
-**Approach**: Deploy a dedicated Avalanche L1 (via AvaCloud) for permissioned bond operations,
+**Approach**: Deploy a dedicated Avalanche L1 (via AvaCloud) for permissioned RWA operations,
 following the model established by Progmat and Securitize on Avalanche. Maintain a **public
 audit anchor on C-Chain** for external verifiability.
 
@@ -76,7 +76,7 @@ Post-MVP, the platform could integrate with regulated distribution channels.
 ## 5. ISIN / Regulatory Identifier Integration
 
 When bonds reach the stage of requiring a formal ISIN or equivalent regulatory identifier,
-the bond token metadata can reference it. This requires coordination with a CSD (Central
+the security token metadata can reference it. This requires coordination with a CSD (Central
 Securities Depository) and potentially the issuer's regulatory authority.
 
 ---
@@ -93,7 +93,7 @@ Securities Depository) and potentially the issuer's regulatory authority.
 ## 7. Multi-Issuer Platform
 
 Extend the platform to support multiple independent issuers, each with their own
-bond portfolio, whitelist management, and reporting dashboard. This requires:
+securities portfolio, whitelist management, and reporting dashboard. This requires:
 - Issuer onboarding workflow with identity verification
 - Per-issuer dashboards and analytics
 - Platform-level admin oversight

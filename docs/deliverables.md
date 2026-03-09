@@ -1,6 +1,6 @@
 # Rebond — Build Games Deliverables & Success Metrics
 
-Delivery commitments and success criteria for the **Avalanche Build Games Stage 2** programme.
+Delivery commitments and success criteria for the **Avalanche Build Games 2026** programme.
 
 ---
 
@@ -16,11 +16,11 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 ### Walkthrough Video Must Cover
 
 - [x] Issuer onboarding: connect wallet, accept regulatory engagement
-- [x] Bond token deployment via BondFactory (with engagement checkbox)
+- [x] Security tokenization via BondFactory (with engagement checkbox)
 - [x] Investor whitelist management (add/remove addresses)
 - [x] Token minting to whitelisted investors
 - [x] Report publishing with on-chain integrity anchor
-- [x] Public bond page: token info, reporting, lifecycle timeline (no auth required)
+- [x] Public security page: token info, reporting, lifecycle timeline (no auth required)
 
 ---
 
@@ -28,7 +28,7 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 
 | Metric | Target (demo) |
 |---|---|
-| Bond tokens deployed via BondFactory | ≥ 2 |
+| Securities tokenized via BondFactory | ≥ 2 |
 | Report anchors written | ≥ 3 |
 | Lifecycle events recorded | ≥ 3 |
 | Investors whitelisted | ≥ 3 |
@@ -42,7 +42,7 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 |---|---|
 | Complete issuer flow demonstrated end-to-end | ≥ 1 |
 | Reports published with on-chain anchor | ≥ 2 |
-| Public bond page accessible without authentication | ≥ 1 |
+| Public security page accessible without authentication | ≥ 1 |
 
 ---
 
@@ -53,7 +53,7 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 | Network | Avalanche Fuji testnet |
 | Frontend | Cloudflare Pages deployment (auto-deployed from `main`) |
 | Contracts | Verified on Snowtrace (Fuji) |
-| Seed data | ≥ 1 bond with whitelist, minted tokens, published reports, full lifecycle timeline |
+| Seed data | ≥ 1 security with whitelist, minted tokens, published reports, full lifecycle timeline |
 
 ---
 
@@ -61,7 +61,7 @@ Delivery commitments and success criteria for the **Avalanche Build Games Stage 
 
 - The prototype must make the **issuer engagement model explicit in the UI** — the regulatory
   responsibility checkbox and its implications must be visible to reviewers.
-- The **public bond page** (token info + reporting) should be accessible without wallet
+- The **public security page** (token info + reporting) should be accessible without wallet
   connection or authentication — this demonstrates the transparency value proposition.
 - KPIs are indicative targets for the programme review panel, not production SLAs.
 - Technical implementation notes are covered by [docs/architecture.md](architecture.md) and

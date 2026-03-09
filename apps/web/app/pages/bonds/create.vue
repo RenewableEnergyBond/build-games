@@ -1,9 +1,9 @@
 <!--
-  BondCreatePage — Guided bond creation form (E04-01 + E04-02 + E04-03).
+  TokenizeSecurityPage — Guided security tokenization form (E04-01 + E04-02 + E04-03).
 
   Multi-step form:
     1. Token parameters: name, symbol, max supply
-    2. Bond metadata: nominal value, coupon rate, frequency, dates
+    2. Security terms: nominal value, coupon rate, frequency, dates
     3. Regulatory engagement: mandatory acceptance checkbox
     4. Review & deploy: summary + transaction submission
 
@@ -147,7 +147,7 @@ function statusLabel(status: TransactionStatus): string {
     case "confirming":
       return "Confirming on-chain…";
     case "confirmed":
-      return "Bond deployed successfully!";
+      return "Security token deployed successfully!";
     case "error":
       return "Deployment failed";
     default:
@@ -198,9 +198,9 @@ onUnmounted(() => {
     <div class="mb-8">
       <NuxtLink to="/bonds" class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors mb-4">
         <UIcon name="i-lucide-arrow-left" class="size-4" />
-        Back to My Bonds
+        Back to Securities
       </NuxtLink>
-      <h1 class="text-3xl font-bold tracking-tight">Create a new bond</h1>
+      <h1 class="text-3xl font-bold tracking-tight">Tokenize a new security</h1>
       <p class="mt-2 text-muted">
         Configure and deploy an ERC-20 security token on {{ chainConfig.name }}.
       </p>
@@ -232,7 +232,7 @@ onUnmounted(() => {
       </div>
       <div class="flex justify-between mt-2 text-xs text-muted">
         <span>Token</span>
-        <span>Bond terms</span>
+        <span>Security terms</span>
         <span>Engagement</span>
         <span>Review</span>
       </div>
@@ -252,7 +252,7 @@ onUnmounted(() => {
         <UFormField label="Token name" required>
           <UInput
             v-model="form.name"
-            placeholder="e.g. Rebond Green Bond 2026"
+            placeholder="e.g. Rebond Green Security 2026"
             icon="i-lucide-type"
             size="lg"
             class="w-full"
@@ -294,7 +294,7 @@ onUnmounted(() => {
       <template #footer>
         <div class="flex justify-end">
           <UButton
-            label="Next: Bond terms"
+            label="Next: Security terms"
             icon="i-lucide-arrow-right"
             trailing
             :disabled="!step1Valid"
@@ -309,9 +309,9 @@ onUnmounted(() => {
       <template #header>
         <div class="flex items-center gap-2">
           <UIcon name="i-lucide-file-text" class="size-5 text-primary-600" />
-          <h2 class="text-lg font-semibold">Bond Terms</h2>
+          <h2 class="text-lg font-semibold">Security Terms</h2>
         </div>
-        <p class="mt-1 text-sm text-muted">Define the financial terms of the bond instrument.</p>
+        <p class="mt-1 text-sm text-muted">Define the financial terms of the debt security.</p>
       </template>
 
       <div class="space-y-5">
@@ -426,7 +426,7 @@ onUnmounted(() => {
             <div class="space-y-3 text-sm leading-relaxed">
               <p>
                 <strong>Rebond is a technical platform only.</strong> It provides smart contract
-                infrastructure for deploying and managing tokenised bond instruments on Avalanche.
+                infrastructure for tokenizing and managing debt securities on Avalanche.
               </p>
               <p>
                 Rebond <strong>does not</strong> perform KYC/KYB verification, investor qualification,
@@ -451,7 +451,7 @@ onUnmounted(() => {
             <UCheckbox v-model="form.issuerEngagement" class="mt-0.5" />
             <span class="text-sm font-medium leading-relaxed">
               I confirm that I, as the issuer, bear <strong>full regulatory responsibility</strong>
-              for this bond issuance. I understand that Rebond is a technical tool and does not
+              for this securities issuance. I understand that Rebond is a technical tool and does not
               provide legal, regulatory, or financial advice.
             </span>
           </label>
@@ -507,7 +507,7 @@ onUnmounted(() => {
 
         <!-- Bond terms summary -->
         <div>
-          <h3 class="text-sm font-semibold text-muted uppercase tracking-wide mb-3">Bond Terms</h3>
+          <h3 class="text-sm font-semibold text-muted uppercase tracking-wide mb-3">Security Terms</h3>
           <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
             <dt class="text-muted">Nominal value</dt>
             <dd class="font-medium">€{{ form.nominalValue.toLocaleString() }}</dd>
@@ -561,7 +561,7 @@ onUnmounted(() => {
                 <div v-if="deployedAddress" class="mt-2">
                   <p class="text-xs text-muted">Deployed at:</p>
                   <p class="text-sm font-mono font-medium">{{ deployedAddress }}</p>
-                  <p class="text-xs text-muted mt-1">Redirecting to bond management page…</p>
+                  <p class="text-xs text-muted mt-1">Redirecting to security page…</p>
                 </div>
               </div>
             </template>
@@ -588,7 +588,7 @@ onUnmounted(() => {
             @click="prevStep"
           />
           <UButton
-            label="Deploy Bond Token"
+            label="Deploy Security Token"
             icon="i-lucide-rocket"
             color="primary"
             size="lg"

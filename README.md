@@ -1,10 +1,10 @@
-# Rebond — Bond Tokenisation & Reporting Platform on Avalanche
+# Rebond — RWA Infrastructure for Tokenized Securities on Avalanche
 
-> Tokenise bonds. Manage investors. Publish transparent reporting. All on Avalanche C-Chain.
+> Tokenize debt securities. Manage investor whitelists. Publish hash-verified reports. All on Avalanche C-Chain.
 
-Rebond enables issuers to deploy tokenised bond instruments (ERC-20 security tokens) on
-Avalanche, manage an investor whitelist, and publish structured reporting with on-chain
-integrity anchoring — all through a guided web interface.
+Rebond enables issuers to tokenize debt securities (ERC-20 security tokens) on
+Avalanche, manage an investor whitelist, and anchor structured reporting with on-chain
+integrity verification — all through a guided web interface.
 
 > **Regulatory model** — Rebond is a technical tool for issuers. The issuer bears full
 > regulatory responsibility and explicitly accepts this obligation before deploying any
@@ -43,7 +43,7 @@ apps/
 packages/
   contracts/          → Foundry project (Solidity ^0.8.28, OpenZeppelin 5.x)
                         Platform: BondFactory, ReportingAnchor, LifecycleEventLog
-                        Per-bond: BondToken (ERC-20 + whitelist + pausable + metadata)
+                        Per-security: BondToken (ERC-20 + whitelist + pausable + RWA metadata)
   shared/             → ABIs, TypeScript types, constants, deployment addresses
 docs/
   adr/                → Architecture Decision Records
@@ -113,6 +113,6 @@ CI runs on every push and pull request to `main`:
 
 **For professional / qualified investors only. Capital at risk. Limited liquidity.**
 
-This software is a prototype produced for the Avalanche Build Games programme.
+This software is a prototype produced for the Avalanche Build Games 2026 programme.
 It does not constitute financial advice, an offer to sell securities, or a regulated service.
-The issuer assumes full regulatory responsibility for any bond token deployed via this platform.
+The issuer assumes full regulatory responsibility for any security token deployed via this platform.

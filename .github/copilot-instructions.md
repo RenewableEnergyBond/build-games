@@ -1,10 +1,10 @@
-# Copilot Instructions — Rebond
+# Copilot Instructions — Rebond RWA
 
 ## What is Rebond
-Bond tokenisation and reporting platform on Avalanche C-Chain.
-Issuers deploy ERC-20 security tokens, manage an investor whitelist, and publish structured reporting with on-chain integrity anchoring.
+RWA infrastructure for tokenized securities on Avalanche C-Chain.
+Issuers tokenize ERC-20 securities, manage investor whitelists, and publish hash-verified reporting with on-chain integrity anchoring.
 
-**Regulatory model**: Rebond is a technical tool. The issuer bears full regulatory responsibility (enforced via mandatory on-chain engagement acceptance). Rebond does not handle KYC, distribution, settlement, or custody.
+**Regulatory model**: Rebond is RWA infrastructure. The issuer bears full regulatory responsibility (enforced via mandatory on-chain engagement acceptance). Rebond does not handle KYC, distribution, settlement, or custody.
 
 ## Reference Documents (read before generating code)
 
@@ -27,12 +27,12 @@ Issuers deploy ERC-20 security tokens, manage an investor whitelist, and publish
 ## Smart Contracts
 
 ### Platform contracts (deployed once)
-- **`BondFactory`** — deploys `BondToken` instances, requires `issuerEngagement == true`, maintains registry
+- **`BondFactory`** — tokenizes security tokens, requires `issuerEngagement == true`, maintains registry
 - **`ReportingAnchor`** — stores `keccak256` hash + metadata URI per `(tokenAddress, docHash)`, auth via `BondToken.owner()`
 - **`LifecycleEventLog`** — typed lifecycle events keyed by token address, auth via `BondToken.owner()`
 
-### Per-bond contract (deployed per issuance)
-- **`BondToken`** — ERC-20 + `Ownable` + `Pausable` + whitelist + `maxSupply` + bond metadata + `issuerHasAcceptedTerms`
+### Per-security contract (deployed per tokenization)
+- **`BondToken`** — ERC-20 + `Ownable` + `Pausable` + whitelist + `maxSupply` + RWA metadata + `issuerHasAcceptedTerms`
 
 ### Permission model
 `BondToken.owner() == msg.sender` — no role registry, no admin keys.

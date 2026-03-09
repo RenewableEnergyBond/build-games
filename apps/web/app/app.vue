@@ -14,9 +14,9 @@ useHead({
   htmlAttrs: { lang: "en" },
 });
 
-const title = "Rebond — Renewable Bond Financing";
+const title = "Rebond — RWA Infrastructure on Avalanche";
 const description =
-  "Bond tokenisation and reporting platform for renewable energy financing on Avalanche.";
+  "Tokenize debt securities, manage investor whitelists, and publish hash-verified reports — directly on Avalanche C-Chain.";
 
 useSeoMeta({
   title,
@@ -40,8 +40,8 @@ onMounted(async () => {
  * Main navigation items.
  */
 const navigationItems = [
-  { label: "Dashboard", to: "/", icon: "i-lucide-layout-dashboard" },
-  { label: "My Bonds", to: "/bonds", icon: "i-lucide-landmark" },
+  { label: "Securities", to: "/bonds", icon: "i-lucide-compass" },
+  { label: "Tokenize", to: "/bonds/create", icon: "i-lucide-plus-circle" },
 ];
 </script>
 
@@ -49,12 +49,18 @@ const navigationItems = [
   <UApp>
     <UHeader>
       <template #left>
-        <NuxtLink
-          to="/"
-          class="flex items-center gap-2 font-semibold text-4xl tracking-tight"
-        >
-          <RebondWordmark />
-        </NuxtLink>
+        <div class="flex items-center gap-3">
+          <NuxtLink
+            to="/"
+            class="font-semibold text-4xl tracking-tight"
+          >
+            <RebondWordmark />
+          </NuxtLink>
+          <span class="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-red-500/20 bg-red-500/8 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+            <svg class="size-2.5" viewBox="0 0 12 12" fill="currentColor"><path d="M6 1L11 10H1L6 1Z" /></svg>
+            Build Games 2026
+          </span>
+        </div>
       </template>
 
       <UNavigationMenu :items="navigationItems" />
@@ -94,16 +100,20 @@ const navigationItems = [
           >
             GitHub
           </NuxtLink>
-          <span class="text-neutral-300 dark:text-neutral-700">·</span>
-          <!--
-            Compliance disclaimer — Rebond is a technical tool,
-            regulatory responsibility lies with the issuer.
-          -->
-          <span>
-            Technical platform only — issuer bears full regulatory responsibility.
-          </span>
         </div>
       </template>
     </UFooter>
+
+    <!-- ── Regulatory notice ────────────────────────────────────────── -->
+    <div class="border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-950/50 px-4 py-4">
+      <p class="max-w-3xl mx-auto text-center text-[11px] text-muted leading-relaxed">
+        <UIcon name="i-lucide-scale" class="inline size-3 mr-1 align-text-bottom text-neutral-400" />
+        <strong class="text-neutral-600 dark:text-neutral-400">Regulatory notice</strong> · 
+        <RebondWordmark class="text-[11px]" /> is a technical tool for issuers.
+        The issuer bears full regulatory responsibility and explicitly accepts this
+        obligation before deploying any token contract. Rebond does not handle KYC,
+        prospectus filing, distribution, secondary trading, settlement, or custody.
+      </p>
+    </div>
   </UApp>
 </template>

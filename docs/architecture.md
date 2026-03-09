@@ -1,4 +1,4 @@
-# Rebond MVP — Architecture Overview
+# Rebond — Architecture Overview
 
 ## Stack Summary
 
@@ -38,7 +38,7 @@ coverage in `packages/contracts/test/`. Deploy script: `packages/contracts/scrip
 
 #### `BondFactory.sol`
 - Deploys new `BondToken` instances on behalf of issuers
-- Open access — any authenticated wallet can deploy a bond (issuer identity = `BondToken.owner()`)
+- Open access — any authenticated wallet can tokenize a security (issuer identity = `BondToken.owner()`)
 - Requires `issuerEngagement == true` — the issuer must explicitly accept regulatory
   responsibility before deployment proceeds
 - Stores a registry of all deployed bond token addresses
@@ -59,7 +59,7 @@ coverage in `packages/contracts/test/`. Deploy script: `packages/contracts/scrip
 - **Publicly readable** — event timeline is accessible to any address
 - Emits `EventRecorded(address indexed tokenAddress, EventType, bytes32 docHash, address actor, uint256 timestamp)`
 
-### Per-Bond Contracts (deployed per issuance)
+### Per-Security Contracts (deployed per issuance)
 
 #### `BondToken.sol` *(new)*
 - ERC-20 security token with transfer restrictions
@@ -68,7 +68,7 @@ coverage in `packages/contracts/test/`. Deploy script: `packages/contracts/scrip
 - **Transfer restriction**: `_update()` override rejects transfers to non-whitelisted addresses
 - **Mint**: `mint(address to, uint256 amount)` — owner only, enforces `maxSupply`
 - **Pause**: `pause()` / `unpause()` — owner only, freezes all transfers
-- **Bond metadata**: `nominalValue`, `couponRate`, `couponFrequency`, `issuanceDate`, `maturityDate` — stored on-chain, updatable by owner via `updateBondMetadata()`
+- **Bond metadata**: `nominalValue`, `couponRate`, `couponFrequency`, `issuanceDate`, `maturityDate` — RWA metadata stored on-chain, updatable by owner via `updateBondMetadata()`
 - **Issuer engagement**: `issuerHasAcceptedTerms` flag set at construction, immutable
 - Emits standard ERC-20 events + `AddressWhitelisted`, `AddressRemovedFromWhitelist`, `BondMetadataUpdated`
 
@@ -76,7 +76,7 @@ coverage in `packages/contracts/test/`. Deploy script: `packages/contracts/scrip
 
 ```
 BondFactory (deploys BondToken instances)
-  └─ creates BondToken (per bond, owner = deployer)
+  └─ creates BondToken (per security, owner = deployer)
 
 ReportingAnchor (standalone — report integrity)
   └─ keyed by token address, auth via BondToken.owner()
@@ -165,7 +165,7 @@ from direct RPC calls for all read-heavy operations (event timeline, report anch
 
 | Contract | Event | Consumed by |
 |---|---|---|
-| `BondFactory` | `BondTokenDeployed` | Bond listing, issuer dashboard |
+| `BondFactory` | `BondTokenDeployed` | Security listing, issuer portfolio |
 | `BondToken` | `Transfer`, `AddressWhitelisted`, `AddressRemovedFromWhitelist` | Investor list, token activity feed |
 | `ReportingAnchor` | `ReportAnchored` | Report list, public verification |
 | `LifecycleEventLog` | `EventRecorded` | Lifecycle timeline |
@@ -190,12 +190,12 @@ Both queries use cursor-based pagination to support bonds with large event histo
 - **Client-side hashing** — `keccak256` is computed in the browser via `viem` on the file's
   `ArrayBuffer`; the raw file never transits through a backend for hashing purposes.
 - **Ownership-based permissions** — all write operations are gated by `BondToken.owner() == msg.sender`
-  on-chain. No separate role registry. Any authenticated wallet can deploy a bond; the deployer
+  on-chain. No separate role registry. Any authenticated wallet can deploy a security token; the deployer
   becomes the owner and controls whitelist, minting, reporting, and lifecycle events.
-- **Issuer responsibility model** — Rebond is a technical tool; the issuer explicitly accepts
-  regulatory responsibility before deploying any bond token. The engagement is recorded
+- **Issuer responsibility model** — Rebond is RWA infrastructure; the issuer explicitly accepts
+  regulatory responsibility before deploying any security token. The engagement is recorded
   immutably in the `BondToken` constructor (`issuerHasAcceptedTerms = true`).
-- **Public reporting** — bond token metadata and published reports are publicly readable
+- **Public reporting** — security token metadata and published reports are publicly readable
   on-chain. This aligns with the transparency objective: anyone can verify the integrity
   of published reports without authentication.
 - **Privy for institutional UX** — stakeholders can authenticate via email (embedded wallet)

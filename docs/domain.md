@@ -2,10 +2,10 @@
 
 ## Overview
 
-Rebond is a **bond tokenisation and reporting platform on Avalanche**.
-It enables issuers (financial institutions, corporates) to deploy tokenised bond
-instruments (ERC-20 security tokens) on Avalanche C-Chain, manage an investor
-whitelist, and publish structured reporting — all through a guided web interface.
+Rebond is **RWA infrastructure for tokenized debt securities on Avalanche**.
+It enables issuers (financial institutions, corporates) to tokenize debt securities
+(ERC-20 security tokens) on Avalanche C-Chain, manage an investor
+whitelist, and publish verifiable reporting — all through a guided web interface.
 
 > **Regulatory posture** — Rebond is a technical tool for the issuer.
 > The issuer bears full regulatory responsibility for the issuance and explicitly
@@ -17,14 +17,14 @@ whitelist, and publish structured reporting — all through a guided web interfa
 ## Core Entities
 
 ### Bond Token
-A tokenised bond instrument represented as an **ERC-20 security token** with transfer
+A tokenized debt security represented as an **ERC-20 security token** with transfer
 restrictions. Each bond token is deployed as a separate smart contract via the `BondFactory`.
 
 - **ERC-20 standard** — fungible, composable with DeFi and institutional tooling
 - **Whitelist-gated transfers** — only addresses on the investor whitelist can receive tokens
 - **Pausable** — the issuer can freeze all transfers (regulatory hold, corporate action)
 - **Max supply** — hard cap set at deployment, enforced on-chain
-- **Bond metadata on-chain** — nominal value, coupon rate, coupon frequency, issuance date,
+- **RWA metadata on-chain** — nominal value, coupon rate, coupon frequency, issuance date,
   maturity date
 - **Issuer engagement** — the deploying address must explicitly accept regulatory responsibility
   before the factory deploys the contract
@@ -35,13 +35,13 @@ restrictions. Each bond token is deployed as a separate smart contract via the `
 
 | State | Description | Triggered by |
 |---|---|---|
-| `DRAFT` | Bond configured locally; contract not yet deployed | Bond creation form |
+| `DRAFT` | Security configured locally; contract not yet deployed | Creation form |
 | `ISSUED` | Contract deployed on-chain; token is live | Successful deployment tx |
 | `ACTIVE` | Investors whitelisted and tokens minted; reporting ongoing | First mint |
 | `MATURED` | Bond has reached its maturity date | `MATURITY_REACHED` event |
 
 ### Investor Whitelist
-An on-chain registry of addresses authorised to receive bond tokens.
+An on-chain registry of addresses authorised to receive security tokens.
 
 - Managed by the issuer (owner of the `BondToken` contract)
 - Represents the on-chain reflection of off-chain KYC/KYB decisions
@@ -57,7 +57,7 @@ Structured project finance and ESG data published by the issuer post-issuance.
 - Types: ESG reports, performance reports, coupon notices, financial statements
 
 ### Lifecycle Event
-A typed event recorded on-chain to mark a bond milestone.
+A typed event recorded on-chain to mark a security lifecycle milestone.
 
 | Event Type | Description |
 |---|---|
@@ -75,7 +75,7 @@ Each event references: `eventType`, `tokenAddress`, `docHash` (optional), `detai
 
 | Actor | How identified | Capabilities |
 |---|---|---|
-| **Issuer** (bond owner) | `BondToken.owner() == walletAddress` | Deploy bond tokens, manage whitelist, mint, publish reporting, record lifecycle events |
+| **Issuer** (bond owner) | `BondToken.owner() == walletAddress` | Tokenize securities, manage whitelist, mint, publish reporting, record lifecycle events |
 | **Public** | No authentication required | Read-only access to all on-chain data (token info, reports, timeline) |
 
 There is no separate role registry. The deployer of a `BondToken` (via `BondFactory`) is its
@@ -85,9 +85,9 @@ owner and has full control. All on-chain data is publicly readable.
 
 ## Key Workflows
 
-### 1. Bond Issuance (Issuer Flow)
+### 1. Security Tokenization (Issuer Flow)
 1. Issuer connects wallet and authenticates via Privy
-2. Fills bond creation form: name, symbol, nominal value, coupon rate, frequency, dates, max supply
+2. Fills creation form: name, symbol, nominal value, coupon rate, frequency, dates, max supply
 3. **☑️ Accepts regulatory responsibility** (mandatory checkbox — contract deployment blocked without it)
 4. `BondFactory` deploys a new `BondToken` contract on Avalanche C-Chain
 5. Token address appears in issuer dashboard (queried from on-chain registry)
@@ -123,7 +123,7 @@ owner and has full control. All on-chain data is publicly readable.
 
 ## Compliance Boundaries
 
-| In scope (Rebond — technical tool) | Out of scope (Issuer responsibility) |
+| In scope (Rebond — RWA infrastructure) | Out of scope (Issuer responsibility) |
 |---|---|
 | Token deployment infrastructure | KYC / KYB of investors |
 | Whitelist management interface | Legal qualification of investors |

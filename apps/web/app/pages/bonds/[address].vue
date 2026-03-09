@@ -1,9 +1,9 @@
 <!--
-  BondPage — Public bond detail page with management features for the owner.
+  SecurityPage — Public security detail page with management features for the owner.
 
   Publicly accessible (E08-01) — no authentication required.
   Tabs visible to everyone:
-    1. Overview — token info, bond terms, contract address, Snowtrace link
+    1. Overview — token info, security terms, contract address, Snowtrace link
     2. Reports — published reports with integrity verification (E08-02)
     3. Timeline — lifecycle events chronology (E08-03)
   Owner-only tab:
@@ -13,7 +13,7 @@
   Lifecycle stage badge (E08-05) in the header.
 
   Design direction: Institutional Fintech
-    - Clean header with bond identity and stage badge
+    - Clean header with security identity and stage badge
     - Tabbed layout for different concerns
     - Snowtrace link for contract verification
 -->
@@ -743,14 +743,14 @@ function stageBadge(stage: string): {
       class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-primary-600 dark:hover:text-primary-400 transition-colors mb-6"
     >
       <UIcon name="i-lucide-arrow-left" class="size-4" />
-      Back to Bonds
+      Back to Securities
     </NuxtLink>
 
     <!-- Loading -->
     <div v-if="isLoading" class="flex items-center justify-center py-20">
       <div class="text-center space-y-3">
         <UIcon name="i-lucide-loader-2" class="size-8 text-primary-500 animate-spin mx-auto" />
-        <p class="text-sm text-muted">Loading bond data…</p>
+        <p class="text-sm text-muted">Loading security data…</p>
       </div>
     </div>
 
@@ -778,7 +778,7 @@ function stageBadge(stage: string): {
     >
       <template #description>
         <p class="text-sm">
-          This bond is managed by {{ truncateAddress(bond.owner) }}.
+          This security is managed by {{ truncateAddress(bond.owner) }}.
         </p>
       </template>
     </UAlert>
@@ -903,12 +903,12 @@ function stageBadge(stage: string): {
             </dl>
           </UCard>
 
-          <!-- Bond Terms -->
+          <!-- Security Terms -->
           <UCard>
             <template #header>
               <div class="flex items-center gap-2">
                 <UIcon name="i-lucide-file-text" class="size-5 text-primary-600" />
-                <h3 class="font-semibold">Bond Terms</h3>
+                <h3 class="font-semibold">Security Terms</h3>
               </div>
             </template>
             <dl class="space-y-3 text-sm">
@@ -1153,7 +1153,7 @@ function stageBadge(stage: string): {
             </div>
             <h3 class="text-lg font-semibold mb-2">No Investors Yet</h3>
             <p class="text-sm text-muted max-w-md">
-              Add investor addresses to the whitelist above to authorise them to receive bond tokens.
+              Add investor addresses to the whitelist above to authorise them to receive security tokens.
             </p>
           </div>
 
@@ -1563,7 +1563,7 @@ function stageBadge(stage: string): {
             <p class="text-sm text-muted max-w-md">
               {{ isOwner
                 ? "Upload a report above to anchor its integrity hash on-chain."
-                : "No reports have been published for this bond yet."
+                : "No reports have been published for this security yet."
               }}
             </p>
           </div>
@@ -1835,8 +1835,8 @@ function stageBadge(stage: string): {
             <h3 class="text-lg font-semibold mb-2">No Lifecycle Events</h3>
             <p class="text-sm text-muted max-w-md">
               {{ isOwner
-                ? "Record lifecycle events above to build the bond's audit trail."
-                : "No lifecycle events have been recorded for this bond yet."
+                ? "Record lifecycle events above to build the security's audit trail."
+                : "No lifecycle events have been recorded for this security yet."
               }}
             </p>
           </div>

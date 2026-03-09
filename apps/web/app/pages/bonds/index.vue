@@ -1,15 +1,15 @@
 <!--
-  BondDiscoveryPage — Public bond listing page (E08-04).
+  SecurityDiscoveryPage — Public tokenized securities listing (E08-04).
 
-  Displays a card grid of all bonds deployed via BondFactory.
+  Displays a card grid of all securities tokenized via BondFactory.
   Accessible without authentication — data sourced from on-chain registry.
-  Authenticated issuers see a "My Bonds" filter toggle and a "Create bond" CTA.
+  Authenticated issuers see a "My Securities" filter toggle and a "Tokenize" CTA.
 
   Design direction: Institutional Fintech
-    - Clean card grid with bond name, symbol, supply, stage, issuer
+    - Clean card grid with security name, symbol, supply, stage, issuer
     - Lifecycle stage badge on each card (E08-05)
     - Search/filter by name, symbol, or issuer address
-    - Click to navigate to individual bond page (/bonds/:address)
+    - Click to navigate to individual security page (/bonds/:address)
 -->
 <script setup lang="ts">
 import { CHAIN_CONFIG } from "@rebond/shared";
@@ -138,14 +138,14 @@ function isOwnBond(bond: BondSummary): boolean {
     <!-- Page header -->
     <div class="flex items-start justify-between mb-8 gap-4">
       <div>
-        <h1 class="text-3xl font-bold tracking-tight">Bonds</h1>
+        <h1 class="text-3xl font-bold tracking-tight">Securities</h1>
         <p class="mt-1 text-muted">
-          Explore tokenised bonds deployed on {{ chainConfig.name }}.
+          Explore tokenized securities on {{ chainConfig.name }}.
         </p>
       </div>
       <NuxtLink v-if="isAuthenticated" to="/bonds/create">
         <UButton
-          label="Create bond"
+          label="Tokenize"
           icon="i-lucide-plus"
           color="primary"
           size="lg"
@@ -164,7 +164,7 @@ function isOwnBond(bond: BondSummary): boolean {
       />
       <UButton
         v-if="isAuthenticated"
-        :label="showMyBondsOnly ? 'Show all bonds' : 'My bonds only'"
+        :label="showMyBondsOnly ? 'Show all' : 'My securities'"
         :icon="showMyBondsOnly ? 'i-lucide-globe' : 'i-lucide-user'"
         :variant="showMyBondsOnly ? 'solid' : 'outline'"
         :color="showMyBondsOnly ? 'primary' : 'neutral'"
@@ -177,7 +177,7 @@ function isOwnBond(bond: BondSummary): boolean {
     <div v-if="isLoading" class="flex items-center justify-center py-20">
       <div class="text-center space-y-3">
         <UIcon name="i-lucide-loader-2" class="size-8 text-primary-500 animate-spin mx-auto" />
-        <p class="text-sm text-muted">Loading bonds from the blockchain…</p>
+        <p class="text-sm text-muted">Loading securities from the blockchain…</p>
       </div>
     </div>
 
@@ -203,13 +203,13 @@ function isOwnBond(bond: BondSummary): boolean {
       <div class="size-16 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center mb-4">
         <UIcon name="i-lucide-landmark" class="size-8 text-primary-600 dark:text-primary-400" />
       </div>
-      <h2 class="text-xl font-semibold mb-2">No bonds deployed yet</h2>
+      <h2 class="text-xl font-semibold mb-2">No securities tokenized yet</h2>
       <p class="text-muted max-w-sm mb-6">
-        Be the first to deploy a tokenised bond on {{ chainConfig.name }}.
+        Be the first to tokenize a debt security on {{ chainConfig.name }}.
       </p>
       <NuxtLink v-if="isAuthenticated" to="/bonds/create">
         <UButton
-          label="Create your first bond"
+          label="Tokenize your first security"
           icon="i-lucide-plus"
           color="primary"
           size="lg"
@@ -223,17 +223,17 @@ function isOwnBond(bond: BondSummary): boolean {
       class="flex flex-col items-center justify-center py-16 text-center"
     >
       <UIcon name="i-lucide-search-x" class="size-10 text-muted mb-3" />
-      <h3 class="text-lg font-semibold mb-1">No bonds match your criteria</h3>
+      <h3 class="text-lg font-semibold mb-1">No securities match your criteria</h3>
       <p class="text-sm text-muted max-w-sm">
-        Try adjusting your search or removing the "My bonds" filter.
+        Try adjusting your search or removing the filter.
       </p>
     </div>
 
     <!-- Bond cards grid -->
     <div v-else>
       <p class="text-xs text-muted mb-4">
-        {{ filteredBonds.length }} bond{{ filteredBonds.length > 1 ? "s" : "" }}
-        <template v-if="showMyBondsOnly"> · filtered to your issuances</template>
+        {{ filteredBonds.length }} securit{{ filteredBonds.length > 1 ? "ies" : "y" }}
+        <template v-if="showMyBondsOnly"> · filtered to your portfolio</template>
       </p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
